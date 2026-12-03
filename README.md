@@ -1,6 +1,6 @@
 # 📊 Monthly Expenses
 
-A small, fast tracker for everything you pay each month, split into **house** costs (mortgage, utilities, insurance, taxes) and **personal** costs (phone, memberships and the rest). It shows where the money goes, and makes it easy to compare months, sort, and spot changes.
+A small, fast tracker for everything you pay each month, split into **house** costs (mortgage, utilities, insurance, taxes), **personal** costs (phone, memberships and the rest) and **investments** (529 plans, retirement and other savings). It shows where the money goes, and makes it easy to compare months, sort, and spot changes.
 
 **Live site:** https://niharkarra.github.io/monthly-expenses/
 
@@ -15,30 +15,30 @@ A small, fast tracker for everything you pay each month, split into **house** co
 
 ## What it does
 
-- **A plain-language summary** at the top says what you spent this month, how it compares with last month, the house and personal split, and the biggest category. Quick links jump to each section.
-- **House and personal, side by side** – every category is either house or personal. Switch the whole page between **All**, **House** and **Personal**, and see both totals and their share at a glance.
+- **A plain-language summary** at the top says what you spent this month, how it compares with last month, the split between house, personal and investments, and the biggest category. Quick links jump to each section.
+- **House, personal and investments** – every category belongs to one of three sections. Switch the whole page between **All**, **House**, **Personal** and **Investments**, and see each section's total and share at a glance.
 - **Month picker and range** – step through months, and show the last 3, 6, 12 or 24 months, the year to date, or everything.
-- **Summary cards** – the month's total with the change from last month, the house and personal split, the average per month, the total for the months shown, and the biggest category.
-- **Stacked bar chart** – one bar per month, stacked by category or by house vs personal. Hover for the breakdown, click a bar to jump to that month.
+- **Summary cards** – the month's total with the change from last month, the split between house, personal and investments, the average per month, the total for the months shown, and the biggest category.
+- **Stacked bar chart** – one bar per month, stacked by category or by section. Hover for the breakdown, click a bar to jump to that month.
 - **Breakdown** – a donut and list for the selected month, with a ▲/▼ for each category against the month before.
-- **Month-wise comparison table** – a House section and a Personal section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Amounts show in whole dollars; tick **Show cents** for exact figures. Darker cells mean a higher amount for that row.
+- **Month-wise comparison table** – a House, a Personal and an Investments section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Amounts show in whole dollars; tick **Show cents** for exact figures. Darker cells mean a higher amount for that row.
 - **Always-visible rows** – categories you expect to fill in later (Internet, Property Tax, School Tax, Tesla Car Insurance, NTTA TollTag, Costco Membership) keep a row in the comparison table even when empty. Click a blank cell to add an entry for that category and month. Change the list under **Categories** at the bottom of the page.
-- **Compare two months** – pick any two months and see every category's change in dollars and percent, biggest first, with house and personal subtotals.
+- **Compare two months** – pick any two months and see every category's change in dollars and percent, biggest first, with a subtotal for each section.
 - **Category filter** – open **Filter categories** and tap a category to hide or show it. Every number, chart and table follows the filter.
 - **Expenses list** – search, sort and filter, with a House/Personal tag on each row. Add, edit and delete your own entries.
 - **Recurring expenses** – set a name, amount, day of month, start and optional end. Each one is added to every month in its range, and an end date shows as `(expires YYYY-MM-DD)`.
 - **Typical monthly costs** – a template of usual amounts you can add to any month in one click.
 - **Light and dark themes**, a print-friendly layout, and a layout that works on a phone.
 
-## House or personal
+## House, personal or investments
 
 Each category has a type. Built-in defaults:
 
-| House | Personal |
-|---|---|
-| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Trash & Sewer, Gas, Internet, Property Tax, Property Tax Appeal, School Tax, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other |
+| House | Personal | Investments |
+|---|---|---|
+| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Trash & Sewer, Gas, Internet, Property Tax, Property Tax Appeal, School Tax, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other | 529 College Savings, Investments, Retirement |
 
-A category that is not in the list counts as personal until you change it. To change any category, open **Categories: house or personal** at the bottom of the page, or pick the type when you add an expense. Your choices are saved in your browser. To change the built-in defaults for everyone, edit `GROUP_DEFAULTS` near the top of the script in `index.html`.
+A category that is not in the list counts as personal until you change it. To change any category, open **Categories** at the bottom of the page, or pick the type when you add an expense. Your choices are saved in your browser. To change the built-in defaults for everyone, edit `GROUP_DEFAULTS` near the top of the script in `index.html`.
 
 ## How the data works
 
