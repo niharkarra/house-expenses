@@ -337,9 +337,11 @@ function expiryOf(r){
   const [y,mo] = r.end.split("-").map(Number), last = new Date(y, mo, 0).getDate();
   return r.end+"-"+pad(Math.min(r.day||1,last));
 }
-const expLabel = r => { const e = expiryOf(r); return e ? ` <span class="muted">(${e < todayStr() ? "expired" : "expires"} ${e})</span>` : ""; };
+// A rule is "superseded" when another rule with the same name carries on after it (for example a price change), so it is not shown as expiring.
+const superseded = r => [...baseRules, ...rules].some(x => x !== r && x.name === r.name && (!x.end || x.end > r.end));
+const expLabel = r => { const e = expiryOf(r); return e && !superseded(r) ? ` <span class="muted">(${e < todayStr() ? "expired" : "expires"} ${e})</span>` : ""; };
 function expByName(){
-  const o = {}; [...baseRules, ...rules].forEach(r => { const e = expiryOf(r); if (e && (!o[r.name] || e > expiryOf(o[r.name]))) o[r.name] = r; });
+  const o = {}; [...baseRules, ...rules].forEach(r => { const e = expiryOf(r); if (e && !superseded(r) && (!o[r.name] || e > expiryOf(o[r.name]))) o[r.name] = r; });
   return o;
 }
 function recFor(m){
