@@ -322,7 +322,7 @@ details.manage>summary{font-size:17px}
 
 <script>
 "use strict";
-const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
+const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","529 College Savings","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
 const PAL = ["#4f7cff","#f5a623","#2bb673","#e5484d","#8e6bff","#06b6d4","#ec4899","#a16207","#84cc16","#f97316","#14b8a6","#64748b","#d946ef","#0ea5e9"];
 const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="houseExpenses.template.v1",
       UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v2", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1", PIN_KEY="houseExpenses.pinned.v1";  // storage keys keep the old prefix so existing data is not lost
@@ -330,7 +330,7 @@ const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="h
 const GROUP_DEFAULTS = {};
 ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
  "HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance"].forEach(c => GROUP_DEFAULTS[c] = "house");
-["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
+["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","529 College Savings","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
 // Categories that were renamed. Anything saved in this browser under the old name is moved to the new one on load.
 const RENAMED = {"Water":"Water, Trash & Sewer"};
 const GROUPS = [["house","🏠 House"],["personal","👤 Personal"]];
