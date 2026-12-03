@@ -131,6 +131,7 @@ $("date").value = today();
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 const RULES_KEY = "houseExpenses.recurring.v1";
 let rules = JSON.parse(localStorage.getItem(RULES_KEY) || "[]");
+let baseItems = []; // committed in expenses.json next to this page (read-only here)
 let baseRules = []; // committed in recurring.json next to this page (read-only here)
 const saveRules = () => localStorage.setItem(RULES_KEY, JSON.stringify(rules));
 // Expiry date of a recurring rule = its end month on its billing day (clamped to the month length); "" if it has no end.
@@ -150,7 +151,7 @@ function recFor(m){
     id: "rec-"+r.id+"-"+m, date: m+"-"+String(Math.min(r.day,last)).padStart(2,"0"),
     category: r.name, amount: r.amount, note: "Recurring", recurring: true, rule: r }));
 }
-const inMonth = m => [...items.filter(i => ym(i.date) === m), ...recFor(m)];
+const inMonth = m => [...items.filter(i => ym(i.date) === m), ...baseItems.filter(i => ym(i.date) === m), ...recFor(m)];
 const sumFor = m => inMonth(m).reduce((a,i) => a + i.amount, 0);
 
 function prevMonth(m){ const [y,mo] = m.split("-").map(Number); const d = new Date(y, mo-2, 1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
@@ -166,7 +167,7 @@ function render() {
   $("rows").innerHTML = list.map(i => `<tr>
     <td>${esc(i.date)}</td><td>${esc(i.category)}${i.rule ? expLabel(i.rule) : ""}</td><td>${esc(i.note||"")}</td>
     <td class="num">${fmt(i.amount)}</td>
-    <td class="num">${i.recurring ? '<span class="muted">↻ recurring</span>' : `<button class="ghost" data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}">✕</button>`}</td></tr>`).join("");
+    <td class="num">${i.recurring ? '<span class="muted">↻ recurring</span>' : i.base ? '<span class="muted" title="Defined in expenses.json in the repo">saved in repo</span>' : `<button class="ghost" data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}">✕</button>`}</td></tr>`).join("");
   $("empty").hidden = list.length > 0;
 
   renderCmp(m);
@@ -294,6 +295,12 @@ $("recRows").addEventListener("click", e => {
 renderRules();
 renderTpl();
 render();
+fetch("expenses.json").then(r => r.ok ? r.json() : []).then(j => {
+  const mine = new Set(items.map(i => i.id)); // skip anything already imported into this browser
+  baseItems = (Array.isArray(j) ? j : []).filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category && !mine.has(String(i.id)))
+    .map(i => ({id:"repo-"+String(i.id), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||""), base:true}));
+  render();
+}).catch(() => {});
 fetch("recurring.json").then(r => r.ok ? r.json() : []).then(j => {
   baseRules = (Array.isArray(j) ? j : []).filter(r => r && r.name && typeof r.amount==="number" && /^\d{4}-\d{2}$/.test(r.start))
     .map(r => ({id:"repo-"+String(r.id||r.name), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)),
