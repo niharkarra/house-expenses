@@ -96,6 +96,8 @@ tfoot td{font-weight:700;background:var(--soft)}
 .seg3 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .chipgrp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .grpline{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:84px}
+td.addcell{cursor:pointer}
+td.addcell:hover{background:var(--soft);outline:1px dashed var(--accent);outline-offset:-3px}
 tr.grp td{background:var(--soft);font-weight:700}
 tr.grp td.sticky{background:var(--soft)}
 .split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
@@ -242,8 +244,8 @@ a{color:var(--accent)}
 
   <section class="card">
     <details class="manage">
-      <summary>Categories: house or personal</summary>
-      <p class="hint" style="margin:8px 0 12px">Choose which side each category belongs to. Your choices are saved in this browser and apply everywhere on the page.</p>
+      <summary>Categories: house or personal, and always-visible rows</summary>
+      <p class="hint" style="margin:8px 0 12px">Choose which side each category belongs to, and which ones always get a row in the comparison table, even before you have any entries (click a blank cell there to add one). Your choices are saved in this browser.</p>
       <div class="tablewrap"><table><tbody id="grpRows"></tbody></table></div>
     </details>
   </section>
@@ -270,15 +272,15 @@ a{color:var(--accent)}
 
 <script>
 "use strict";
-const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
+const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
 const PAL = ["#4f7cff","#f5a623","#2bb673","#e5484d","#8e6bff","#06b6d4","#ec4899","#a16207","#84cc16","#f97316","#14b8a6","#64748b","#d946ef","#0ea5e9"];
 const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="houseExpenses.template.v1",
-      UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v2", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1";  // storage keys keep the old prefix so existing data is not lost
+      UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v2", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1", PIN_KEY="houseExpenses.pinned.v1";  // storage keys keep the old prefix so existing data is not lost
 // Which side each category belongs to by default. Unknown categories count as personal until you change them.
 const GROUP_DEFAULTS = {};
 ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
  "HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance"].forEach(c => GROUP_DEFAULTS[c] = "house");
-["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
+["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
 // Categories that were renamed. Anything saved in this browser under the old name is moved to the new one on load.
 const RENAMED = {"Water":"Water, Trash & Sewer"};
 const GROUPS = [["house","🏠 House"],["personal","👤 Personal"]];
@@ -316,6 +318,7 @@ let tpl = load(TPL_KEY,null) || {...TPL_DEFAULT};
 let baseItems = [];   // from expenses.json (read-only)
 let baseRules = [];   // from recurring.json (read-only)
 let colors = load(COL_KEY,{});
+let pinned = load(PIN_KEY,["Internet","Property Tax","School Tax","Tesla Car Insurance","NTTA TollTag","Costco Membership"]);   // categories that always get a row in the comparison table, even with no entries yet
 let groups = load(GRP_KEY,{});   // your overrides: category -> "house" | "personal"
 const groupOf = c => groups[c] || GROUP_DEFAULTS[c] || "personal";
 const gcolor = g => g==="house" ? "var(--house)" : "var(--personal)";
@@ -332,6 +335,7 @@ let editId = null, V = null, cache = new Map(), moved = false;
 const off = () => new Set(ui.off);
 const isHidden = c => ui.off.includes(c) || (ui.view!=="all" && groupOf(c)!==ui.view);
 const saveItems = () => { localStorage.setItem(KEY, JSON.stringify(items)); cache.clear(); };
+const savePinned = () => localStorage.setItem(PIN_KEY, JSON.stringify(pinned));
 const saveGroups = () => localStorage.setItem(GRP_KEY, JSON.stringify(groups));
 const saveRules = () => { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); cache.clear(); };
 const saveUi = () => localStorage.setItem(UI_KEY, JSON.stringify({range:ui.range, off:ui.off, msort:ui.msort, tsort:ui.tsort, scope:ui.scope, view:ui.view, stack:ui.stack}));
@@ -474,8 +478,9 @@ function spark(vals, col){
 }
 function renderMatrix(){
   const ms = V.months, n = ms.length, prevSums = catSums(V.prev), eb = expByName();
-  const rows = V.cats.map(c => { const vals = ms.map(m => catSums(m)[c]||0), total = r2(vals.reduce((a,b)=>a+b,0));
-    return { c, vals, total, avg: r2(total/n), cur: vals[n-1], prev: prevSums[c]||0 }; }).filter(r => r.total>0 || r.cur>0);
+  const names = [...V.cats, ...pinned.filter(c => !V.cats.includes(c) && !isHidden(c))];
+  const rows = names.map(c => { const vals = ms.map(m => catSums(m)[c]||0), total = r2(vals.reduce((a,b)=>a+b,0));
+    return { c, vals, total, avg: r2(total/n), cur: vals[n-1], prev: prevSums[c]||0 }; }).filter(r => r.total>0 || r.cur>0 || pinned.includes(r.c));
   if (!rows.length) { $("matrix").innerHTML = '<tbody><tr><td class="empty">No expenses in these months yet.</td></tr></tbody>'; return; }
   const key = (r,k) => k==="c" ? r.c : k==="total" ? r.total : k==="avg" ? r.avg : k==="delta" ? r.cur-r.prev : (r.vals[ms.indexOf(k.slice(2))]||0);
   rows.sort(sorter(ui.msort, key));
@@ -484,7 +489,8 @@ function renderMatrix(){
   const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}<th>Trend</th></tr></thead>`;
   const cellsFor = r => { const max = Math.max(...r.vals,1);
     return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""}</td>${r.vals.map((v,i) =>
-      `<td class="num ${ms[i]===ui.month?"cur":""}" style="${v?`background:color-mix(in srgb, ${colorOf(r.c)} ${Math.round(8+38*v/max)}%, transparent)`:""}">${v?fmt(v):'<span class="muted">—</span>'}</td>`).join("")}
+      v ? `<td class="num ${ms[i]===ui.month?"cur":""}" style="background:color-mix(in srgb, ${colorOf(r.c)} ${Math.round(8+38*v/max)}%, transparent)">${fmt(v)}</td>`
+        : `<td class="num addcell ${ms[i]===ui.month?"cur":""}" data-addcat="${esc(r.c)}" data-addmonth="${ms[i]}" title="Click to add ${esc(r.c)} for ${lbl(ms[i])}"><span class="muted">—</span></td>`).join("")}
       <td class="num"><b>${fmt(r.total)}</b></td><td class="num">${fmt(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"")}</td><td>${spark(r.vals,colorOf(r.c))}</td></tr>`; };
   const body = GROUPS.map(([g,label]) => {
     const gr = rows.filter(r => groupOf(r.c)===g); if (!gr.length) return "";
@@ -549,9 +555,13 @@ function renderTpl(){
 function renderGroups(){
   const names = [...new Set([...CATS, ...Object.keys(GROUP_DEFAULTS), ...Object.keys(groups), ...items.map(i => i.category), ...baseItems.map(i => i.category), ...[...baseRules, ...rules].map(r => r.name)])].sort();
   $("grpRows").innerHTML = names.map(c => `<tr><td><span class="dot" style="background:${colors[c]!=null ? PAL[colors[c]] : "var(--line)"}"></span> ${esc(c)}</td><td class="num">
-    <select data-grp="${esc(c)}" aria-label="Type for ${esc(c)}"><option value="house" ${groupOf(c)==="house"?"selected":""}>🏠 House</option><option value="personal" ${groupOf(c)==="personal"?"selected":""}>👤 Personal</option></select></td></tr>`).join("");
+    <select data-grp="${esc(c)}" aria-label="Type for ${esc(c)}"><option value="house" ${groupOf(c)==="house"?"selected":""}>🏠 House</option><option value="personal" ${groupOf(c)==="personal"?"selected":""}>👤 Personal</option></select></td>
+    <td class="num"><label class="muted" style="font-size:12px"><input type="checkbox" data-pin="${esc(c)}" ${pinned.includes(c)?"checked":""}> always show row</label></td></tr>`).join("");
 }
-$("grpRows").addEventListener("change", e => { const c = e.target.dataset.grp; if (!c) return; groups[c] = e.target.value; saveGroups(); renderAll(); });
+$("grpRows").addEventListener("change", e => {
+  const pc = e.target.dataset.pin;
+  if (pc) { pinned = e.target.checked ? [...new Set([...pinned, pc])] : pinned.filter(x => x !== pc); savePinned(); renderMatrix(); return; }
+  const c = e.target.dataset.grp; if (!c) return; groups[c] = e.target.value; saveGroups(); renderAll(); });
 $("viewSeg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; ui.view = b.dataset.view; saveUi(); renderAll(); });
 $("stack").onchange = e => { ui.stack = e.target.value; saveUi(); renderChart(); };
 function renderAll(){
@@ -599,13 +609,15 @@ wrap.addEventListener("mouseleave", () => tip.hidden = true);
 wrap.addEventListener("click", e => { const h = e.target.closest(".hit"); if (h) setMonth(h.dataset.m); });
 
 /* add / edit dialog */
-function openDlg(rec){
+function openDlg(rec, pre){
   editId = rec ? rec.id : null; $("dlgTitle").textContent = rec ? "Edit expense" : "Add expense"; $("submitBtn").textContent = rec ? "Save changes" : "Add expense";
-  $("date").value = rec ? rec.date : (ui.month===thisMonth() ? todayStr() : ui.month+"-01");
-  $("category").value = rec ? rec.category : ""; $("grp").value = rec ? groupOf(rec.category) : "house"; $("amount").value = rec ? rec.amount : ""; $("note").value = rec ? (rec.note||"") : "";
+  $("date").value = rec ? rec.date : pre ? pre.date : (ui.month===thisMonth() ? todayStr() : ui.month+"-01");
+  $("category").value = rec ? rec.category : pre ? pre.category : ""; $("grp").value = rec ? groupOf(rec.category) : pre ? groupOf(pre.category) : "house"; $("amount").value = rec ? rec.amount : ""; $("note").value = rec ? (rec.note||"") : "";
   $("dlg").showModal(); $("category").focus();
 }
 $("addBtn").onclick = () => openDlg(null);
+$("matrix").addEventListener("click", e => { const c = e.target.closest("[data-addcat]"); if (!c) return;
+  const m = c.dataset.addmonth, day = m===thisMonth() ? todayStr().slice(8) : "01"; openDlg(null, {category:c.dataset.addcat, date:m+"-"+day}); });
 $("category").addEventListener("input", () => { const c = $("category").value.trim(); if (c && (groups[c] || GROUP_DEFAULTS[c])) $("grp").value = groupOf(c); });
 $("cancelEdit").onclick = () => $("dlg").close();
 $("form").addEventListener("submit", e => {
@@ -649,7 +661,7 @@ $("tplApply").onclick = () => {
 
 /* export / import */
 function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
-$("exportJson").onclick = () => download("monthly-expenses.json", JSON.stringify({version:3, expenses:items, recurring:rules, template:tpl, groups}, null, 2), "application/json");
+$("exportJson").onclick = () => download("monthly-expenses.json", JSON.stringify({version:3, expenses:items, recurring:rules, template:tpl, groups, pinned}, null, 2), "application/json");
 $("exportCsv").onclick = () => {
   const q = s => `"${String(s).replace(/"/g,'""')}"`, safe = s => /^[=+\-@\t\r]/.test(s) ? "'"+s : s;
   const [a] = extent(), all = monthsBetween(a, ui.month).flatMap(inMonth);
@@ -667,6 +679,7 @@ $("importFile").onchange = async e => {
         .map(r => ({id:String(r.id||crypto.randomUUID()), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)), start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"")?r.end:""}))];
       saveRules(); renderRules();
     }
+    if (!Array.isArray(raw) && Array.isArray(raw.pinned)) { pinned = [...new Set([...pinned, ...raw.pinned.map(String)])]; savePinned(); }
     if (!Array.isArray(raw) && raw.groups && typeof raw.groups==="object") { Object.entries(raw.groups).forEach(([c,g]) => { if ((g==="house"||g==="personal") && !groups[c]) groups[c] = g; }); saveGroups(); }
     const clean = data.filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category)
       .map(i => ({id:String(i.id||crypto.randomUUID()), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||"")}));
