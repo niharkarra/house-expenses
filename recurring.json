@@ -4,5 +4,6 @@
   {"id": "condo-insurance", "name": "Condo Insurance", "amount": 43.16, "day": 25, "start": "2026-08", "end": ""},
   {"id": "hoa-2024-12", "name": "HOA / Society", "amount": 410, "day": 1, "start": "2024-12", "end": "2024-12"},
   {"id": "hoa-2025", "name": "HOA / Society", "amount": 400, "day": 1, "start": "2025-01", "end": "2025-12"},
-  {"id": "hoa-2026", "name": "HOA / Society", "amount": 412, "day": 1, "start": "2026-01", "end": ""}
+  {"id": "hoa-2026", "name": "HOA / Society", "amount": 412, "day": 1, "start": "2026-01", "end": ""},
+  {"id": "cinemark-movie-club", "name": "Cinemark Movie Club", "amount": 11.9, "day": 18, "start": "2026-10", "end": ""}
 ]
