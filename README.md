@@ -2,7 +2,7 @@
 
 A small, fast tracker for everything you pay each month, split into **house** costs (mortgage, utilities, insurance, taxes) and **personal** costs (phone, memberships and the rest). It shows where the money goes, and makes it easy to compare months, sort, and spot changes.
 
-**Live site:** https://niharkarra.github.io/house-expenses/
+**Live site:** https://niharkarra.github.io/monthly-expenses/
 
 ![Monthly Expenses, light theme](docs/screenshot-light.jpg)
 
@@ -81,8 +81,8 @@ Run `python3 scripts/validate.py` to check both files. The same check runs on ev
 It is one static page with no build step and no dependencies.
 
 ```sh
-git clone https://github.com/niharkarra/house-expenses.git
-cd house-expenses
+git clone https://github.com/niharkarra/monthly-expenses.git
+cd monthly-expenses
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
