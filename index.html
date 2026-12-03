@@ -118,6 +118,8 @@ details.manage[open]>summary::before{content:"▾ "}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
 a{color:var(--accent)}
 /* readability pass */
+.ext{font-size:13px;white-space:nowrap;margin-left:6px;text-decoration:none}
+.ext:hover{text-decoration:underline}
 .cleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--muted)}
 #matrix th,#matrix td{padding:11px 10px;font-size:15px}
 #matrix td.sticky,#matrix th.sticky{white-space:normal;min-width:150px;max-width:230px}
@@ -314,6 +316,7 @@ details.manage>summary{font-size:17px}
     <label class="f">Type <select id="grp"><option value="house">🏠 House</option><option value="personal">👤 Personal</option><option value="invest">📈 Investments</option></select></label>
     <label class="f">Amount <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00"></label>
     <label class="f">Note <input type="text" id="note" maxlength="140" placeholder="Optional"></label>
+    <label class="f">Website link <input type="url" id="url" maxlength="300" placeholder="Optional, e.g. https://www.dallascounty.org/tax/"></label>
     <div class="row" style="justify-content:flex-end">
       <button type="button" id="cancelEdit">Cancel</button>
       <button type="submit" class="primary" id="submitBtn">Add expense</button>
@@ -323,18 +326,18 @@ details.manage>summary{font-size:17px}
 
 <script>
 "use strict";
-const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","529 College Savings","Investments","Retirement","Other"];
+const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","529 College Savings","Investments","Retirement","Other"];
 const PAL = ["#4f7cff","#f5a623","#2bb673","#e5484d","#8e6bff","#06b6d4","#ec4899","#a16207","#84cc16","#f97316","#14b8a6","#64748b","#d946ef","#0ea5e9"];
 const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="houseExpenses.template.v1",
       UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v2", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1", PIN_KEY="houseExpenses.pinned.v1";  // storage keys keep the old prefix so existing data is not lost
 // Which section each category belongs to by default. Unknown categories count as personal until you change them.
 const GROUP_DEFAULTS = {};
-["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
+["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal",
  "HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance"].forEach(c => GROUP_DEFAULTS[c] = "house");
 ["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Tesla Car Insurance","NTTA TollTag","Costco Membership","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
 ["529 College Savings","Investments","Retirement"].forEach(c => GROUP_DEFAULTS[c] = "invest");
 // Categories that were renamed. Anything saved in this browser under the old name is moved to the new one on load.
-const RENAMED = {"Water":"Water, Trash & Sewer"};
+const RENAMED = {"Water":"Water, Trash & Sewer", "School Tax":"Property Tax"};
 const GROUPS = [["house","🏠 House"],["personal","👤 Personal"],["invest","📈 Investments"]];
 const gname = g => (GROUPS.find(x => x[0]===g) || ["",g])[1].replace(/^\S+\s/,"");
 const zeroG = () => Object.fromEntries(GROUPS.map(([g]) => [g,0]));
@@ -373,7 +376,7 @@ let tpl = load(TPL_KEY,null) || {...TPL_DEFAULT};
 let baseItems = [];   // from expenses.json (read-only)
 let baseRules = [];   // from recurring.json (read-only)
 let colors = load(COL_KEY,{});
-let pinned = load(PIN_KEY,["Internet","Property Tax","School Tax","Tesla Car Insurance","NTTA TollTag","Costco Membership"]);   // categories that always get a row in the comparison table, even with no entries yet
+let pinned = load(PIN_KEY,["Internet","Property Tax","Tesla Car Insurance","NTTA TollTag","Costco Membership"]);   // categories that always get a row in the comparison table, even with no entries yet
 let groups = load(GRP_KEY,{});   // your overrides: category -> "house" | "personal"
 const groupOf = c => groups[c] || GROUP_DEFAULTS[c] || "personal";
 const gcolor = g => "var(--"+g+")";
@@ -382,6 +385,7 @@ const gcolor = g => "var(--"+g+")";
   items.forEach(i => { if (RENAMED[i.category]) { i.category = fix(i.category); hit = true; } });
   rules.forEach(r => { if (RENAMED[r.name]) { r.name = fix(r.name); hit = true; } });
   for (const store of [tpl, groups, colors]) for (const old of Object.keys(RENAMED)) if (old in store) { if (!(RENAMED[old] in store)) store[RENAMED[old]] = store[old]; delete store[old]; hit = true; }
+  if (pinned.some(c => RENAMED[c])) { pinned = [...new Set(pinned.map(fix))]; localStorage.setItem(PIN_KEY, JSON.stringify(pinned)); }
   if (hit) { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(RULES_KEY, JSON.stringify(rules)); localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); localStorage.setItem(GRP_KEY, JSON.stringify(groups)); localStorage.setItem(COL_KEY, JSON.stringify(colors)); }
 })();
 const ui = Object.assign({range:"6", off:[], msort:{k:"total",d:-1}, tsort:{k:"date",d:-1}, scope:"month", view:"all", stack:"category", cents:false}, load(UI_KEY,{}));
@@ -415,7 +419,7 @@ function expByName(){
 function recFor(m){
   const [y,mo] = m.split("-").map(Number), last = new Date(y, mo, 0).getDate();
   return [...baseRules, ...rules].filter(r => r.start <= m && (!r.end || m <= r.end)).map(r => ({
-    id:"rec-"+r.id+"-"+m, date: m+"-"+pad(Math.min(r.day,last)), category:r.name, amount:r.amount, note:"Recurring", recurring:true, rule:r }));
+    id:"rec-"+r.id+"-"+m, date: m+"-"+pad(Math.min(r.day,last)), category:r.name, amount:r.amount, note:"Recurring", recurring:true, rule:r, url:r.url, link:r.link }));
 }
 function inMonth(m){
   let v = cache.get(m);
@@ -456,6 +460,16 @@ function compute(){
 }
 
 /* ---------- rendering ---------- */
+const safeUrl = u => /^https?:\/\/[^\s"<>]+$/i.test(String(u||"")) ? String(u) : "";
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch { return "website"; } };
+const linkA = (u, label) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(label||hostOf(u))}</a>`;
+// Website links for a category, taken from entries and recurring rules that carry a url (newest first, one per address)
+function catLinks(c){
+  const all = [...items, ...baseItems].filter(i => i.category===c && safeUrl(i.url)).map(i => ({d:i.date, url:i.url, link:i.link}))
+    .concat([...baseRules, ...rules].filter(r => r.name===c && safeUrl(r.url)).map(r => ({d:r.start+"-31", url:r.url, link:r.link})));
+  const seen = new Set(); return all.sort((a,b) => b.d.localeCompare(a.d)).filter(x => seen.has(x.url) ? false : seen.add(x.url));
+}
+const catLinkHtml = c => catLinks(c).map(x => linkA(x.url, x.link)).join(" ");
 const fdate = d => MN[+d.slice(5,7)-1]+" "+(+d.slice(8))+", "+d.slice(0,4);
 function delta(cur, prev, label, f){
   f = f || fmt;
@@ -548,7 +562,7 @@ function renderMatrix(){
   const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}</tr></thead>`;
   const fm = ui.cents ? fmt : fmt0;
   const cellsFor = r => { const max = Math.max(...r.vals,1);
-    return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""}</td>${r.vals.map((v,i) =>
+    return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""} ${catLinkHtml(r.c)}</td>${r.vals.map((v,i) =>
       v ? `<td class="num ${ms[i]===ui.month?"cur":""}" style="background:color-mix(in srgb, var(--accent) ${Math.round(5+28*v/max)}%, transparent)" title="${fmt(v)}">${fm(v)}</td>`
         : `<td class="num addcell ${ms[i]===ui.month?"cur":""}" data-addcat="${esc(r.c)}" data-addmonth="${ms[i]}" title="Click to add ${esc(r.c)} for ${lbl(ms[i])}"><span class="muted">—</span></td>`).join("")}
       <td class="num"><b>${fm(r.total)}</b></td><td class="num">${fm(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"",fm)}</td></tr>`; };
@@ -574,7 +588,7 @@ function renderCompare(){
   const maxD = Math.max(...rows.map(r => Math.abs(r.d)),1), ta = monthTotal(ui.cmpA), tb = monthTotal(ui.cmpB), td = r2(ta-tb);
   const cell = (d,b) => d ? `<span class="${d>0?"up":"down"}">${d>0?"+":"−"}${fmt(Math.abs(d))}${b?` <small>(${(Math.abs(d)/b*100).toFixed(0)}%)</small>`:" <small>new</small>"}</span>` : '<span class="flat">–</span>';
   $("cmp").innerHTML = `<thead><tr><th>Category</th><th class="num">${lbl(ui.cmpA)}</th><th class="num">${lbl(ui.cmpB)}</th><th class="num">Change</th><th></th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}</td><td class="num">${r.a?fmt(r.a):"—"}</td><td class="num">${r.b?fmt(r.b):"—"}</td><td class="num">${cell(r.d,r.b)}</td>
+    rows.map(r => `<tr><td><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)} ${catLinkHtml(r.c)}</td><td class="num">${r.a?fmt(r.a):"—"}</td><td class="num">${r.b?fmt(r.b):"—"}</td><td class="num">${cell(r.d,r.b)}</td>
       <td style="width:150px"><span class="bar" style="width:${Math.round(Math.abs(r.d)/maxD*100)}%;background:${r.d>0?"var(--bad)":"var(--good)"}"></span></td></tr>`).join("") +
     `</tbody><tfoot>` + GROUPS.map(([g,label]) => { const a = r2(rows.filter(r => groupOf(r.c)===g).reduce((x,r)=>x+r.a,0)), b = r2(rows.filter(r => groupOf(r.c)===g).reduce((x,r)=>x+r.b,0));
       return a||b ? `<tr><td><span class="dot" style="background:${gcolor(g)}"></span> ${label} total</td><td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num">${cell(r2(a-b),b)}</td><td></td></tr>` : ""; }).join("") +
@@ -598,7 +612,7 @@ function renderEntries(){
   if (!list.length) { $("entries").innerHTML = '<tbody><tr><td class="empty">No expenses match. Try another month, or add one with “+ Add expense”.</td></tr></tbody>'; return; }
   $("entries").innerHTML = `<thead><tr>${th("date","Date")}${th("category","Category")}${th("grp","Type")}${th("note","Note")}${th("src","Source")}${th("amount","Amount","num")}<th></th></tr></thead><tbody>` +
     list.map(i => `<tr><td>${fdate(i.date)}</td><td><span class="dot" style="background:${colorOf(i.category)}"></span> ${esc(i.category)}${i.rule?expLabel(i.rule):""}</td>
-      <td><span class="badge ${groupOf(i.category)}">${gname(groupOf(i.category))}</span></td><td class="muted" style="white-space:normal">${esc(i.note||"")}</td><td><span class="badge ${i.recurring?"rec":""}">${src(i)}</span></td><td class="num">${fmt(i.amount)}</td>
+      <td><span class="badge ${groupOf(i.category)}">${gname(groupOf(i.category))}</span></td><td class="muted" style="white-space:normal">${esc(i.note||"")}${safeUrl(i.url)?" "+linkA(i.url,i.link):""}</td><td><span class="badge ${i.recurring?"rec":""}">${src(i)}</span></td><td class="num">${fmt(i.amount)}</td>
       <td class="num">${i.recurring||i.base ? "" : `<button data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}" aria-label="Delete">✕</button>`}</td></tr>`).join("") + "</tbody>";
 }
 function renderRules(){
@@ -673,7 +687,7 @@ wrap.addEventListener("click", e => { const h = e.target.closest(".hit"); if (h)
 function openDlg(rec, pre){
   editId = rec ? rec.id : null; $("dlgTitle").textContent = rec ? "Edit expense" : "Add expense"; $("submitBtn").textContent = rec ? "Save changes" : "Add expense";
   $("date").value = rec ? rec.date : pre ? pre.date : (ui.month===thisMonth() ? todayStr() : ui.month+"-01");
-  $("category").value = rec ? rec.category : pre ? pre.category : ""; $("grp").value = rec ? groupOf(rec.category) : pre ? groupOf(pre.category) : "house"; $("amount").value = rec ? rec.amount : ""; $("note").value = rec ? (rec.note||"") : "";
+  $("category").value = rec ? rec.category : pre ? pre.category : ""; $("grp").value = rec ? groupOf(rec.category) : pre ? groupOf(pre.category) : "house"; $("amount").value = rec ? rec.amount : ""; $("note").value = rec ? (rec.note||"") : ""; $("url").value = rec ? (rec.url||"") : "";
   $("dlg").showModal(); $("category").focus();
 }
 $("addBtn").onclick = () => openDlg(null);
@@ -683,7 +697,7 @@ $("category").addEventListener("input", () => { const c = $("category").value.tr
 $("cancelEdit").onclick = () => $("dlg").close();
 $("form").addEventListener("submit", e => {
   e.preventDefault();
-  const rec = { id: editId || crypto.randomUUID(), date:$("date").value, category:$("category").value.trim(), amount:r2(parseFloat($("amount").value)), note:$("note").value.trim() };
+  const rec = { id: editId || crypto.randomUUID(), date:$("date").value, category:$("category").value.trim(), amount:r2(parseFloat($("amount").value)), note:$("note").value.trim(), url:safeUrl($("url").value.trim()) };
   if (!rec.category || !/^\d{4}-\d{2}-\d{2}$/.test(rec.date) || !(rec.amount >= 0)) return;
   items = editId ? items.map(i => i.id===editId ? rec : i) : [...items, rec]; saveItems();
   if ($("grp").value !== groupOf(rec.category)) { groups[rec.category] = $("grp").value; saveGroups(); }
@@ -743,7 +757,7 @@ $("importFile").onchange = async e => {
     if (!Array.isArray(raw) && Array.isArray(raw.pinned)) { pinned = [...new Set([...pinned, ...raw.pinned.map(String)])]; savePinned(); }
     if (!Array.isArray(raw) && raw.groups && typeof raw.groups==="object") { Object.entries(raw.groups).forEach(([c,g]) => { if (GROUPS.some(x => x[0]===g) && !groups[c]) groups[c] = g; }); saveGroups(); }
     const clean = data.filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category)
-      .map(i => ({id:String(i.id||crypto.randomUUID()), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||"")}));
+      .map(i => ({id:String(i.id||crypto.randomUUID()), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||""), url:safeUrl(i.url), link:String(i.link||"")}));
     const ids = new Set(items.map(i => i.id)); items = [...items, ...clean.filter(i => !ids.has(i.id))]; saveItems(); renderAll();
   } catch { alert("That file isn't a valid Monthly Expenses JSON."); }
   e.target.value = "";
@@ -762,9 +776,9 @@ Promise.all([
 ]).then(([ex, rc]) => {
   const mine = new Set(items.map(i => i.id));   // skip anything already imported into this browser
   baseItems = (Array.isArray(ex) ? ex : []).filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category && !mine.has(String(i.id)))
-    .map(i => ({id:"repo-"+String(i.id), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||""), base:true}));
+    .map(i => ({id:"repo-"+String(i.id), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||""), url:safeUrl(i.url), link:String(i.link||""), base:true}));
   baseRules = (Array.isArray(rc) ? rc : []).filter(r => r && r.name && typeof r.amount==="number" && /^\d{4}-\d{2}$/.test(r.start))
-    .map(r => ({id:"repo-"+String(r.id||r.name), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)), start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"")?r.end:""}));
+    .map(r => ({id:"repo-"+String(r.id||r.name), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)), start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"")?r.end:"", url:safeUrl(r.url), link:String(r.link||"")}));
   cache.clear();
   if (!moved) { ui.month = pickMonth([...items, ...baseItems]); ui.cmpA = ui.month; ui.cmpB = addM(ui.month,-1); }
   renderRules(); renderAll();

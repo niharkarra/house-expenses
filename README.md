@@ -6,6 +6,8 @@ A small, fast tracker for everything you pay each month, split into **house** co
 
 ![Monthly Expenses, light theme](docs/screenshot-light.jpg)
 
+![The month-by-month comparison table](docs/screenshot-table.jpg)
+
 <details>
 <summary>Dark theme</summary>
 
@@ -22,9 +24,10 @@ A small, fast tracker for everything you pay each month, split into **house** co
 - **Stacked bar chart** – one bar per month, stacked by category or by section. Hover for the breakdown, click a bar to jump to that month.
 - **Breakdown** – a donut and list for the selected month, with a ▲/▼ for each category against the month before.
 - **Month-wise comparison table** – a House, a Personal and an Investments section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Amounts show in whole dollars; tick **Show cents** for exact figures. Darker cells mean a higher amount for that row.
-- **Always-visible rows** – categories you expect to fill in later (Internet, Property Tax, School Tax, Tesla Car Insurance, NTTA TollTag, Costco Membership) keep a row in the comparison table even when empty. Click a blank cell to add an entry for that category and month. Change the list under **Categories** at the bottom of the page.
+- **Always-visible rows** – categories you expect to fill in later (Internet, Property Tax, Tesla Car Insurance, NTTA TollTag, Costco Membership) keep a row in the comparison table even when empty. Click a blank cell to add an entry for that category and month. Change the list under **Categories** at the bottom of the page.
 - **Compare two months** – pick any two months and see every category's change in dollars and percent, biggest first, with a subtotal for each section.
 - **Category filter** – open **Filter categories** and tap a category to hide or show it. Every number, chart and table follows the filter.
+- **Website links** – an entry or recurring item can carry a link (for example the county tax office). It shows as a small ↗ link in the expenses list and next to the category name in the tables.
 - **Expenses list** – search, sort and filter, with a House/Personal tag on each row. Add, edit and delete your own entries.
 - **Recurring expenses** – set a name, amount, day of month, start and optional end. Each one is added to every month in its range, and an end date shows as `(expires YYYY-MM-DD)`.
 - **Typical monthly costs** – a template of usual amounts you can add to any month in one click.
@@ -36,7 +39,7 @@ Each category has a type. Built-in defaults:
 
 | House | Personal | Investments |
 |---|---|---|
-| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Trash & Sewer, Gas, Internet, Property Tax, Property Tax Appeal, School Tax, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other | 529 College Savings, Investments, Retirement |
+| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Trash & Sewer, Gas, Internet, Property Tax, Property Tax Appeal, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other | 529 College Savings, Investments, Retirement |
 
 A category that is not in the list counts as personal until you change it. To change any category, open **Categories** at the bottom of the page, or pick the type when you add an expense. Your choices are saved in your browser. To change the built-in defaults for everyone, edit `GROUP_DEFAULTS` near the top of the script in `index.html`.
 
@@ -64,7 +67,7 @@ A list of one-off or historical entries:
 ]
 ```
 
-`id` must be unique, `date` is `YYYY-MM-DD`, `amount` is a number, and `note` is optional. A new `category` name appears on the page automatically, as personal until you change it.
+`id` must be unique, `date` is `YYYY-MM-DD`, `amount` is a number, and `note` is optional. `url` and `link` are optional: `url` is a website address (it must start with `https://`) and `link` is the label shown for it, for example a tax office or a utility's payment page. A new `category` name appears on the page automatically, as personal until you change it.
 
 ### `recurring.json`
 
