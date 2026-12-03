@@ -95,5 +95,6 @@
   {"id": "electricity-2026-11", "date": "2026-11-18", "category": "Electricity", "amount": 242.38, "note": "Bill 11/02/2026"},
   {"id": "ownwell-1598517", "date": "2026-11-23", "category": "Property Tax Appeal", "amount": 112.3, "note": "Ownwell invoice"},
   {"id": "water-2026-12", "date": "2026-12-11", "category": "Water, Trash & Sewer", "amount": 165.35, "note": "City bill dated 2026-11-16"},
-  {"id": "property-tax-2027-01", "date": "2027-01-31", "category": "Property Tax", "amount": 3895.2, "note": "2026 tax statement, due by Jan 31, 2027 (not paid yet)"}
+  {"id": "property-tax-2027-01", "date": "2027-01-31", "category": "Property Tax", "amount": 3895.2, "note": "2026 tax statement, due by Jan 31, 2027 (not paid yet)"},
+  {"id": "school-tax-2027-01", "date": "2027-01-31", "category": "School Tax", "amount": 3400.1, "note": "2026 school tax statement, no penalty if paid by Feb 1, 2027 (not paid yet)"}
 ]
