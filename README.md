@@ -34,7 +34,7 @@ Each category has a type. Built-in defaults:
 
 | House | Personal |
 |---|---|
-| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Gas, Internet, Property Tax, Property Tax Appeal, School Tax, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other |
+| Rent / Mortgage, Mortgage Principal, Mortgage Interest, Escrow, HOA / Society, Home Warranty, Condo Insurance, Utilities, Electricity, Water, Trash & Sewer, Gas, Internet, Property Tax, Property Tax Appeal, School Tax, Maintenance & Repairs, Cleaning, Furniture & Decor | Groceries, Insurance, Car Insurance, Phone, Subscriptions, Dining, Transport, Health, Entertainment, AAA Membership, Other |
 
 A category that is not in the list counts as personal until you change it. To change any category, open **Categories: house or personal** at the bottom of the page, or pick the type when you add an expense. Your choices are saved in your browser. To change the built-in defaults for everyone, edit `GROUP_DEFAULTS` near the top of the script in `index.html`.
 
@@ -58,7 +58,7 @@ A list of one-off or historical entries:
 
 ```json
 [
-  {"id": "water-2026-12", "date": "2026-12-11", "category": "Water", "amount": 165.35, "note": "City bill"}
+  {"id": "water-2026-12", "date": "2026-12-11", "category": "Water, Trash & Sewer", "amount": 165.35, "note": "City bill"}
 ]
 ```
 
