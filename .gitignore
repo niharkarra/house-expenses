@@ -1,0 +1,4 @@
+.DS_Store
+# Personal data files stay on your machine. Only expenses.json and recurring.json are published.
+*-import.json
+private/
