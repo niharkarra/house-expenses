@@ -246,10 +246,10 @@ $("importFile").onchange = async e => {
   e.target.value = "";
 };
 
-// Typical monthly costs template (amounts start at 0; enter your own, they are saved only in your browser)
+// Typical monthly costs template (from the 3624 Monthly Expenses sheet, March 2026; editable, saved only in the visitor's browser)
 const TPL_KEY = "houseExpenses.template.v1";
-const TPL_DEFAULT = {"Mortgage Principal":0,"Mortgage Interest":0,"Escrow":0,"HOA / Society":0,
-  "Home Warranty":0,"Condo Insurance":0,"Electricity":0,"Water":0,"Internet":0};
+const TPL_DEFAULT = {"Mortgage Principal":1110.11,"Mortgage Interest":1569.36,"Escrow":65.63,"HOA / Society":412,
+  "Home Warranty":15,"Condo Insurance":42.68,"Electricity":678.29,"Water":154.76,"Internet":55.29};
 let tpl = JSON.parse(localStorage.getItem(TPL_KEY) || "null") || {...TPL_DEFAULT};
 
 function renderTpl(){
