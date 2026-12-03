@@ -28,6 +28,7 @@
   {"id": "condo-insurance-2025-12", "date": "2025-12-26", "category": "Condo Insurance", "amount": 42.68, "note": "Card charge"},
   {"id": "water-2026-01", "date": "2026-01-12", "category": "Water, Trash & Sewer", "amount": 154.76, "note": "City bill dated 2025-12-16"},
   {"id": "electricity-2026-01", "date": "2026-01-19", "category": "Electricity", "amount": 673.12, "note": "Bill 01/02/2026"},
+  {"id": "property-tax-2026-01", "date": "2026-01-21", "category": "Property Tax", "amount": 4099.6, "note": "Property tax payment"},
   {"id": "condo-insurance-2026-01", "date": "2026-01-27", "category": "Condo Insurance", "amount": 42.68, "note": "Card charge"},
   {"id": "mortgage-escrow-adjustment-2026-02", "date": "2026-02-01", "category": "Escrow", "amount": 65.63, "note": "Escrow adjustment"},
   {"id": "phone-2026-02", "date": "2026-02-08", "category": "Phone", "amount": 327.9, "note": "T-Mobile bill"},
