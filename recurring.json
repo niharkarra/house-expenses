@@ -1,3 +1,4 @@
 [
-  {"id": "aaa-membership", "name": "AAA Membership", "amount": 3.27, "day": 30, "start": "2026-08", "end": "2027-05"}
+  {"id": "aaa-membership", "name": "AAA Membership", "amount": 3.27, "day": 30, "start": "2026-08", "end": "2027-05"},
+  {"id": "internet", "name": "Internet", "amount": 55.29, "day": 1, "start": "2026-12", "end": ""}
 ]
