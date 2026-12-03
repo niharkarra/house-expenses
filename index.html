@@ -2,145 +2,342 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>House Expenses</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Monthly expense tracker for house and personal costs, with month-by-month comparison, charts and sortable tables. Data stays in your browser.">
+<title>Monthly Expenses</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📊%3C/text%3E%3C/svg%3E">
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --text:#1d2330; --muted:#6b7385; --accent:#2f6fed; --danger:#d93a3a; --line:#e3e6ec; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14171d; --card:#1e232c; --text:#e8ebf1; --muted:#9aa3b5; --accent:#6f9bff; --danger:#ff6b6b; --line:#2d3441; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:960px; margin:0 auto; padding:20px; }
-  h1 { margin:0 0 16px; font-size:22px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
-  label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:4px; }
-  input, select, button { font:inherit; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); }
-  button { cursor:pointer; background:var(--accent); color:#fff; border:none; }
-  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  button.del { background:transparent; color:var(--danger); padding:4px 8px; }
-  .grow { flex:1; min-width:140px; }
-  .total { font-size:28px; font-weight:700; }
-  .muted { color:var(--muted); }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
-  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .bar { height:10px; background:var(--accent); border-radius:5px; }
-  .barwrap { background:var(--line); border-radius:5px; width:100%; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:700px){ .grid { grid-template-columns:1fr; } }
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --text:#172033; --muted:#667085; --line:#e5e8f0; --soft:#f6f8fc;
+  --accent:#4f7cff; --accent-ink:#ffffff; --house:#0369a1; --personal:#a21caf; --good:#17a05d; --bad:#e5484d; --hole:#ffffff;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06);
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --bg:#0e121a; --card:#171c27; --text:#e8ecf5; --muted:#97a3b8; --line:#272f3f; --soft:#1c2230;
+  --accent:#7b9cff; --accent-ink:#0e121a; --house:#38bdf8; --personal:#e879f9; --good:#3ecf8e; --bad:#ff7075; --hole:#171c27; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 4px}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.muted{color:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.hint{margin:0;color:var(--muted);font-size:13px}
+button,input,select{font:inherit;color:var(--text)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px}
+button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+button.primary:hover{filter:brightness(1.07);background:var(--accent)}
+button.icon{padding:7px 10px;line-height:1}
+button.link{border:0;background:none;color:var(--accent);padding:2px 4px}
+button.del{color:var(--bad);border-color:transparent;background:none;padding:4px 8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5}
+.mnav{display:flex;gap:6px;align-items:center}
+.chips{display:block}
+.chip{display:inline-flex;gap:7px;align-items:center;border-radius:999px;padding:5px 11px;font-size:13px}
+.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:26px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px}
+.up{color:var(--bad)} .down{color:var(--good)} .flat{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.grid2>.card{min-width:0}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.chartwrap{position:relative}
+svg{display:block;width:100%;height:auto}
+svg.spark{display:inline-block;width:84px;height:22px;vertical-align:middle}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .ax{fill:var(--muted);font-size:11px}
+svg .selbg{fill:var(--accent);opacity:.1}
+svg .hit{fill:transparent;cursor:pointer}
+svg .hit:hover{fill:var(--accent);opacity:.08}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip b{display:block;margin-bottom:3px}
+.tip div{display:flex;justify-content:space-between;gap:14px}
+.donutbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;border-radius:50%;flex:none;position:relative}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--hole)}
+.donut span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font-weight:700;font-size:15px}
+.legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px}
+.legend div{display:flex;gap:8px;align-items:center;font-size:13px}
+.legend .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tablewrap{overflow:auto;max-width:100%;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft);position:sticky;top:0}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+th.cur,td.cur{box-shadow:inset 0 -2px 0 var(--accent)}
+td.sticky,th.sticky{position:sticky;left:0;background:var(--card);z-index:1}
+th.sticky{background:var(--soft);z-index:2}
+tfoot td{font-weight:700;background:var(--soft)}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.badge.rec{color:var(--accent)}
+.badge.house{color:var(--house);border-color:var(--house)}
+.badge.personal{color:var(--personal);border-color:var(--personal)}
+.seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg3 button{border:0;border-radius:0;background:var(--card);padding:8px 14px}
+.seg3 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.chipgrp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.grpline{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:84px}
+tr.grp td{background:var(--soft);font-weight:700}
+tr.grp td.sticky{background:var(--soft)}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+.split span{display:block;height:100%}
+.bar{height:8px;border-radius:4px;display:inline-block;vertical-align:middle}
+.empty{padding:28px;text-align:center;color:var(--muted);white-space:normal}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:20px;max-width:440px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,14,22,.55)}
+dialog form{display:grid;gap:12px}
+details.menu{position:relative}
+details.menu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;min-width:170px;box-shadow:var(--shadow);z-index:20}
+details.manage>summary{cursor:pointer;font-weight:600;list-style:none}
+details.manage>summary::before{content:"▸ ";color:var(--muted)}
+details.manage[open]>summary::before{content:"▾ "}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
+a{color:var(--accent)}
+@media (max-width:700px){.controls{position:static}.kpi .v{font-size:23px}}
+@media print{.controls,.top .row,button,details.menu{display:none!important}.card,.kpi{box-shadow:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>🏠 House Expenses</h1>
-
-  <div class="card row">
-    <label>Month <input type="month" id="month"></label>
-    <div style="margin-left:auto" class="row">
-      <button class="ghost" id="exportJson">Export JSON</button>
-      <button class="ghost" id="exportCsv">Export CSV</button>
-      <button class="ghost" id="importBtn">Import JSON</button>
+  <header class="top">
+    <div>
+      <h1>📊 Monthly Expenses</h1>
+      <p class="sub">House and personal costs, month by month. Your data stays in this browser.</p>
+    </div>
+    <div class="row">
+      <button class="primary" id="addBtn">+ Add expense</button>
+      <details class="menu"><summary>Data ▾</summary>
+        <div class="pop">
+          <button id="exportJson">Export JSON (backup)</button>
+          <button id="exportCsv">Export CSV</button>
+          <button id="importBtn">Import JSON</button>
+        </div>
+      </details>
+      <button class="icon" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme">🌓</button>
       <input type="file" id="importFile" accept="application/json" hidden>
     </div>
-  </div>
+  </header>
 
-  <form class="card row" id="form">
-    <label>Date <input type="date" id="date" required></label>
-    <label>Category
-      <select id="category"></select>
+  <section class="card controls" aria-label="Filters">
+    <label class="f">Month
+      <span class="mnav">
+        <button class="icon" id="prevM" aria-label="Previous month">‹</button>
+        <input type="month" id="month">
+        <button class="icon" id="nextM" aria-label="Next month">›</button>
+        <button class="link" id="thisM">This month</button>
+      </span>
     </label>
-    <label>Amount <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00"></label>
-    <label class="grow">Note <input type="text" id="note" placeholder="Optional"></label>
-    <button type="submit" id="submitBtn">Add expense</button>
-    <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
-  </form>
-
-  <div class="card">
-    <div class="muted">Total for selected month</div>
-    <div class="total" id="total">$0.00</div>
-    <div class="muted" id="vsPrev"></div>
-  </div>
-
-  <div class="card" style="overflow-x:auto">
-    <div class="row" style="justify-content:space-between;align-items:center">
-      <h3 style="margin:0">Month-wise comparison</h3>
-      <label style="flex-direction:row;align-items:center;gap:6px">Months shown
-        <select id="span"><option value="3">3</option><option value="6" selected>6</option><option value="12">12</option></select>
-      </label>
+    <div class="f" style="font-size:12px;color:var(--muted)">Show
+      <span class="seg3" id="viewSeg" role="group" aria-label="Which expenses to show">
+        <button data-view="all" aria-pressed="true">All</button><button data-view="house" aria-pressed="false">🏠 House</button><button data-view="personal" aria-pressed="false">👤 Personal</button>
+      </span>
     </div>
-    <p class="muted" style="margin:6px 0 10px">Ends at the selected month. The last column compares it to the month before: red = higher, green = lower.</p>
-    <table id="cmp"></table>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Recurring expenses</h3>
-    <p class="muted" style="margin-top:0">Added automatically to every month from the start month to the end month (leave the end empty for no end). They show in the month-wise comparison and totals.</p>
-    <form class="row" id="recForm">
-      <label class="grow">Name <input type="text" id="recName" required placeholder="e.g. AAA Membership"></label>
-      <label>Amount <input type="number" id="recAmt" step="0.01" min="0" required style="width:110px"></label>
-      <label>Day <input type="number" id="recDay" min="1" max="31" value="1" required style="width:70px"></label>
-      <label>Start <input type="month" id="recStart" required></label>
-      <label>End (optional) <input type="month" id="recEnd"></label>
-      <button type="submit">Add recurring</button>
-    </form>
-    <table style="margin-top:10px"><tbody id="recRows"></tbody></table>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Typical monthly costs</h3>
-    <p class="muted" style="margin-top:0">Edit the amounts, save, then add them all to the selected month. Categories already logged for that month are skipped.</p>
-    <table><tbody id="tplRows"></tbody></table>
-    <div class="row" style="margin-top:10px">
-      <span class="muted">Template total: <b id="tplTotal"></b></span>
-      <button class="ghost" id="tplSave" style="margin-left:auto">Save template</button>
-      <button id="tplApply">Add to selected month</button>
+    <label class="f">Months shown
+      <select id="range">
+        <option value="3">Last 3</option><option value="6">Last 6</option><option value="12">Last 12</option>
+        <option value="24">Last 24</option><option value="ytd">Year to date</option><option value="all">Everything</option>
+      </select>
+    </label>
+    <div style="flex:1;min-width:260px">
+      <div class="muted" style="font-size:12px;margin-bottom:4px">Categories <button class="link" id="allCats">all</button><button class="link" id="noCats">none</button></div>
+      <div class="chips" id="chips"></div>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h3 style="margin-top:0">Expenses</h3>
-    <table>
-      <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <p class="muted" id="empty" hidden>No expenses for this month yet.</p>
-  </div>
+  <section class="kpis" id="kpis" aria-live="polite"></section>
 
-  <p class="muted">Data is stored only in this browser (localStorage). Use Export to back it up.</p>
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><div><h2>Spending by month</h2><p class="hint">Click a bar to jump to that month.</p></div>
+        <label class="f">Stack by <select id="stack"><option value="category">Category</option><option value="group">House vs personal</option></select></label></div>
+      <div class="chartwrap" id="chartwrap"><div id="chart"></div><div class="tip" id="tip" hidden></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2 id="brkTitle">Breakdown</h2><p class="hint">Share of the selected month, with change vs the month before.</p></div></div>
+      <div id="breakdown"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Month-wise comparison</h2><p class="hint">Click any column header to sort. Darker cells are higher for that row. Red means up, green means down.</p></div>
+    </div>
+    <div class="tablewrap"><table id="matrix"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Compare two months</h2><p class="hint">Biggest changes first.</p></div>
+      <div class="row">
+        <label class="f">Month A <select id="cmpA"></select></label>
+        <label class="f">Month B <select id="cmpB"></select></label>
+        <button id="swapAB" class="icon" title="Swap" aria-label="Swap months">⇄</button>
+      </div>
+    </div>
+    <div class="tablewrap"><table id="cmp"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Expenses</h2><p class="hint" id="entCount"></p></div>
+      <div class="row">
+        <input type="search" id="q" placeholder="Search category or note" aria-label="Search expenses" style="width:210px">
+        <select id="scope" aria-label="Which months to list">
+          <option value="month">Selected month</option><option value="range">Months shown</option><option value="all">Everything</option>
+        </select>
+      </div>
+    </div>
+    <div class="tablewrap" style="max-height:480px"><table id="entries"></table></div>
+  </section>
+
+  <section class="card">
+    <details class="manage">
+      <summary>Recurring expenses</summary>
+      <p class="hint" style="margin:8px 0 12px">Added automatically to every month from the start month to the end month (leave the end empty for no end).</p>
+      <form class="row" id="recForm" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:150px">Name <input type="text" id="recName" required placeholder="e.g. Internet"></label>
+        <label class="f">Amount <input type="number" id="recAmt" step="0.01" min="0" required style="width:110px"></label>
+        <label class="f">Day <input type="number" id="recDay" min="1" max="31" value="1" required style="width:70px"></label>
+        <label class="f">Start <input type="month" id="recStart" required></label>
+        <label class="f">End (optional) <input type="month" id="recEnd"></label>
+        <button type="submit" class="primary">Add recurring</button>
+      </form>
+      <div class="tablewrap" style="margin-top:10px"><table><tbody id="recRows"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details class="manage">
+      <summary>Typical monthly costs</summary>
+      <p class="hint" style="margin:8px 0 12px">Edit the amounts, save, then add them all to the selected month. Categories already logged for that month are skipped.</p>
+      <div class="tablewrap"><table><tbody id="tplRows"></tbody></table></div>
+      <div class="row" style="margin-top:10px">
+        <span class="muted">Template total: <b id="tplTotal"></b></span>
+        <button id="tplSave" style="margin-left:auto">Save template</button>
+        <button id="tplApply" class="primary">Add to selected month</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details class="manage">
+      <summary>Categories: house or personal</summary>
+      <p class="hint" style="margin:8px 0 12px">Choose which side each category belongs to. Your choices are saved in this browser and apply everywhere on the page.</p>
+      <div class="tablewrap"><table><tbody id="grpRows"></tbody></table></div>
+    </details>
+  </section>
+
+  <footer>Stored only in this browser (localStorage). Use <b>Data → Export JSON</b> to back up or move to another device.
+    <br>Entries marked <span class="badge">repo</span> come from <code>expenses.json</code> and <span class="badge rec">recurring</span> from <code>recurring.json</code> or your own recurring rules.</footer>
 </main>
 
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="dlgTitle">Add expense</h2>
+    <label class="f">Date <input type="date" id="date" required></label>
+    <label class="f">Category <input type="text" id="category" list="catlist" required maxlength="60" placeholder="Pick one or type a new one"></label>
+    <datalist id="catlist"></datalist>
+    <label class="f">Type <select id="grp"><option value="house">🏠 House</option><option value="personal">👤 Personal</option></select></label>
+    <label class="f">Amount <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00"></label>
+    <label class="f">Note <input type="text" id="note" maxlength="140" placeholder="Optional"></label>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" id="cancelEdit">Cancel</button>
+      <button type="submit" class="primary" id="submitBtn">Add expense</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
-const CATS = ["Rent / Mortgage","Utilities","Electricity","Water","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Other"];
-const KEY = "houseExpenses.v1";
+"use strict";
+const CATS = ["Rent / Mortgage","Utilities","Electricity","Water","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
+const PAL = ["#4f7cff","#f5a623","#2bb673","#e5484d","#8e6bff","#06b6d4","#ec4899","#a16207","#84cc16","#f97316","#14b8a6","#64748b","#d946ef","#0ea5e9"];
+const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="houseExpenses.template.v1",
+      UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v1", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1";  // storage keys keep the old prefix so existing data is not lost
+// Which side each category belongs to by default. Unknown categories count as personal until you change them.
+const GROUP_DEFAULTS = {};
+["Rent / Mortgage","Utilities","Electricity","Water","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
+ "HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance"].forEach(c => GROUP_DEFAULTS[c] = "house");
+["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
+const GROUPS = [["house","🏠 House"],["personal","👤 Personal"]];
+const TPL_DEFAULT = {"Mortgage Principal":1110.11,"Mortgage Interest":1569.36,"Escrow":65.63,"HOA / Society":412,
+  "Home Warranty":15,"Condo Insurance":42.68,"Electricity":678.29,"Water":154.76,"Internet":55.29};
+const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString(undefined, {style:"currency", currency:"USD"});
-let items = JSON.parse(localStorage.getItem(KEY) || "[]");
-let editId = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2 = n => Math.round(n*100)/100;
+const fmt = n => n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const fmt0 = n => n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const kfmt = v => v>=1000 ? "$"+(v/1000).toFixed(v%1000?1:0)+"k" : "$"+Math.round(v);
+const load = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 
-const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+/* ---------- dates ---------- */
 const ym = d => d.slice(0,7);
-const today = () => new Date().toISOString().slice(0,10);
+const pad = n => String(n).padStart(2,"0");
+const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+const thisMonth = () => todayStr().slice(0,7);
+const addM = (m,k) => { const [y,mo] = m.split("-").map(Number); const d = new Date(Date.UTC(y,mo-1+k,1)); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1); };
+const monthsBetween = (a,b) => { const out=[]; for (let m=a; m<=b && out.length<120; m=addM(m,1)) out.push(m); return out; };
+const lbl = m => MN[+m.slice(5)-1]+" "+m.slice(0,4);
+const shortLbl = m => MN[+m.slice(5)-1]+" ’"+m.slice(2,4);
 
-$("category").innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
-$("month").value = today().slice(0,7);
-$("date").value = today();
+/* ---------- state ---------- */
+// Start on the last full month if it has entries (the current month is usually still incomplete), else the latest month with entries.
+function pickMonth(list){
+  const now = thisMonth(), ms = list.map(i => i && i.date && ym(i.date)).filter(m => m && m <= now).sort();
+  return !ms.length ? now : ms.includes(addM(now,-1)) ? addM(now,-1) : ms[ms.length-1];
+}
+const latestDataMonth = () => pickMonth(load(KEY,[]));
+let items = load(KEY,[]);
+let rules = load(RULES_KEY,[]);
+let tpl = load(TPL_KEY,null) || {...TPL_DEFAULT};
+let baseItems = [];   // from expenses.json (read-only)
+let baseRules = [];   // from recurring.json (read-only)
+let colors = load(COL_KEY,{});
+let groups = load(GRP_KEY,{});   // your overrides: category -> "house" | "personal"
+const groupOf = c => groups[c] || GROUP_DEFAULTS[c] || "personal";
+const gcolor = g => g==="house" ? "var(--house)" : "var(--personal)";
+const ui = Object.assign({range:"6", off:[], msort:{k:"total",d:-1}, tsort:{k:"date",d:-1}, scope:"month", view:"all", stack:"category"}, load(UI_KEY,{}));
+ui.month = latestDataMonth(); ui.q = ""; ui.cmpA = ""; ui.cmpB = "";
+let editId = null, V = null, cache = new Map(), moved = false;
+const off = () => new Set(ui.off);
+const isHidden = c => ui.off.includes(c) || (ui.view!=="all" && groupOf(c)!==ui.view);
+const saveItems = () => { localStorage.setItem(KEY, JSON.stringify(items)); cache.clear(); };
+const saveGroups = () => localStorage.setItem(GRP_KEY, JSON.stringify(groups));
+const saveRules = () => { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); cache.clear(); };
+const saveUi = () => localStorage.setItem(UI_KEY, JSON.stringify({range:ui.range, off:ui.off, msort:ui.msort, tsort:ui.tsort, scope:ui.scope, view:ui.view, stack:ui.stack}));
+function colorOf(c){
+  if (colors[c] == null) { colors[c] = Object.keys(colors).length % PAL.length; localStorage.setItem(COL_KEY, JSON.stringify(colors)); }
+  return PAL[colors[c]];
+}
 
-function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-const RULES_KEY = "houseExpenses.recurring.v1";
-let rules = JSON.parse(localStorage.getItem(RULES_KEY) || "[]");
-let baseItems = []; // committed in expenses.json next to this page (read-only here)
-let baseRules = []; // committed in recurring.json next to this page (read-only here)
-const saveRules = () => localStorage.setItem(RULES_KEY, JSON.stringify(rules));
-// Expiry date of a recurring rule = its end month on its billing day (clamped to the month length); "" if it has no end.
+/* ---------- recurring ---------- */
 function expiryOf(r){
   if (!r.end) return "";
   const [y,mo] = r.end.split("-").map(Number), last = new Date(y, mo, 0).getDate();
-  return r.end + "-" + String(Math.min(r.day||1,last)).padStart(2,"0");
+  return r.end+"-"+pad(Math.min(r.day||1,last));
 }
-const expLabel = r => { const e = expiryOf(r); return e ? ` <span class="muted">(${e < today() ? "expired" : "expires"} ${e})</span>` : ""; };
+const expLabel = r => { const e = expiryOf(r); return e ? ` <span class="muted">(${e < todayStr() ? "expired" : "expires"} ${e})</span>` : ""; };
 function expByName(){
   const o = {}; [...baseRules, ...rules].forEach(r => { const e = expiryOf(r); if (e && (!o[r.name] || e > expiryOf(o[r.name]))) o[r.name] = r; });
   return o;
@@ -148,165 +345,345 @@ function expByName(){
 function recFor(m){
   const [y,mo] = m.split("-").map(Number), last = new Date(y, mo, 0).getDate();
   return [...baseRules, ...rules].filter(r => r.start <= m && (!r.end || m <= r.end)).map(r => ({
-    id: "rec-"+r.id+"-"+m, date: m+"-"+String(Math.min(r.day,last)).padStart(2,"0"),
-    category: r.name, amount: r.amount, note: "Recurring", recurring: true, rule: r }));
+    id:"rec-"+r.id+"-"+m, date: m+"-"+pad(Math.min(r.day,last)), category:r.name, amount:r.amount, note:"Recurring", recurring:true, rule:r }));
 }
-const inMonth = m => [...items.filter(i => ym(i.date) === m), ...baseItems.filter(i => ym(i.date) === m), ...recFor(m)];
-const sumFor = m => inMonth(m).reduce((a,i) => a + i.amount, 0);
-
-function prevMonth(m){ const [y,mo] = m.split("-").map(Number); const d = new Date(y, mo-2, 1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
-
-function render() {
-  const m = $("month").value;
-  const list = inMonth(m).sort((a,b) => b.date.localeCompare(a.date));
-  const total = list.reduce((a,i) => a + i.amount, 0);
-  $("total").textContent = fmt(total);
-  const prev = sumFor(prevMonth(m));
-  $("vsPrev").textContent = prev ? `${total>=prev?"▲":"▼"} ${fmt(Math.abs(total-prev))} vs previous month (${fmt(prev)})` : "";
-
-  $("rows").innerHTML = list.map(i => `<tr>
-    <td>${esc(i.date)}</td><td>${esc(i.category)}${i.rule ? expLabel(i.rule) : ""}</td><td>${esc(i.note||"")}</td>
-    <td class="num">${fmt(i.amount)}</td>
-    <td class="num">${i.recurring ? '<span class="muted">↻ recurring</span>' : i.base ? '<span class="muted" title="Defined in expenses.json in the repo">saved in repo</span>' : `<button class="ghost" data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}">✕</button>`}</td></tr>`).join("");
-  $("empty").hidden = list.length > 0;
-
-  renderCmp(m);
+function inMonth(m){
+  let v = cache.get(m);
+  if (!v) { v = [...items.filter(i => ym(i.date)===m), ...baseItems.filter(i => ym(i.date)===m), ...recFor(m)]; cache.set(m,v); }
+  return v;
+}
+function catSums(m){
+  const o = {};
+  inMonth(m).forEach(i => { if (!isHidden(i.category)) o[i.category] = r2((o[i.category]||0) + i.amount); });
+  return o;
+}
+// House / personal totals for a month, ignoring the "Show" switch (but respecting hidden categories)
+function groupSums(m){
+  const o = {house:0, personal:0};
+  inMonth(m).forEach(i => { if (!ui.off.includes(i.category)) o[groupOf(i.category)] = r2(o[groupOf(i.category)] + i.amount); });
+  return o;
+}
+const monthTotal = m => r2(Object.values(catSums(m)).reduce((a,b) => a+b, 0));
+function extent(){
+  const ms = [...items, ...baseItems].map(i => ym(i.date)); [...baseRules, ...rules].forEach(r => ms.push(r.start)); ms.push(ui.month); ms.sort();
+  return [ms[0], ms[ms.length-1]];
+}
+function rangeMonths(){
+  const end = ui.month; let start;
+  if (ui.range === "ytd") start = end.slice(0,4)+"-01";
+  else if (ui.range === "all") start = extent()[0];
+  else start = addM(end, -(parseInt(ui.range,10)-1));
+  if (start > end) start = end;
+  const ms = monthsBetween(start, end);
+  return ms.length > 60 ? ms.slice(-60) : ms;
+}
+function compute(){
+  const months = rangeMonths(), raw = {};
+  months.forEach(m => inMonth(m).forEach(i => { raw[i.category] = (raw[i.category]||0) + i.amount; }));
+  const allCats = Object.keys(raw).sort((a,b) => raw[b]-raw[a] || a.localeCompare(b));
+  V = { months, raw, allCats, cats: allCats.filter(c => !isHidden(c)), prev: addM(ui.month,-1) };
+  allCats.forEach(colorOf);
 }
 
-function renderCmp(m){
-  const n = parseInt($("span").value, 10);
-  const months = []; let cur = m;
-  for (let k=0;k<n;k++){ months.unshift(cur); cur = prevMonth(cur); }
-  const data = {}; // category -> month -> sum
-  months.forEach(mm => inMonth(mm).forEach(i => {
-    (data[i.category] ||= {})[mm] = ((data[i.category]||{})[mm]||0) + i.amount; }));
-  const cats = Object.keys(data).sort((a,b) => (data[b][m]||0) - (data[a][m]||0) || a.localeCompare(b));
-  if (!cats.length) { $("cmp").innerHTML = '<tr><td class="muted">No expenses in these months yet.</td></tr>'; return; }
-  const cell = v => v ? fmt(v) : '<span class="muted">—</span>';
-  const diff = (cur, prev) => { const d = Math.round((cur-prev)*100)/100; if (!d) return '<span class="muted">—</span>';
-    return `<span style="color:${d>0?'var(--danger)':'#2e9d5b'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`; };
-  const pm = months[months.length-2];
-  const head = `<tr><th>Category</th>${months.map(x=>`<th class="num">${x}</th>`).join("")}${pm?'<th class="num">vs prev</th>':''}</tr>`;
-  const eb = expByName();
-  const body = cats.map(c => `<tr><td>${esc(c)}${eb[c] ? expLabel(eb[c]) : ""}</td>${months.map(x=>`<td class="num">${cell(data[c][x])}</td>`).join("")}${pm?`<td class="num">${diff(data[c][m]||0, data[c][pm]||0)}</td>`:''}</tr>`).join("");
-  const tots = months.map(x => cats.reduce((a,c) => a + (data[c][x]||0), 0));
-  const foot = `<tr style="font-weight:700"><td>Total</td>${tots.map(v=>`<td class="num">${fmt(v)}</td>`).join("")}${pm?`<td class="num">${diff(tots[tots.length-1], tots[tots.length-2])}</td>`:''}</tr>`;
-  $("cmp").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot>`;
+/* ---------- rendering ---------- */
+function delta(cur, prev, label){
+  const d = r2(cur-prev);
+  if (!d) return `<span class="flat">no change${label?" vs "+label:""}</span>`;
+  const pct = prev ? ` (${Math.abs(d/prev*100).toFixed(0)}%)` : "";
+  return `<span class="${d>0?"up":"down"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))}${pct}${label?" vs "+label:""}</span>`;
 }
-$("span").onchange = render;
+function renderChips(){
+  const chip = c => { const col = colorOf(c);
+    return `<button class="chip" data-chip="${esc(c)}" aria-pressed="${!ui.off.includes(c)}" style="border-color:${col}"><span class="dot" style="background:${col}"></span>${esc(c)}</button>`; };
+  const parts = GROUPS.filter(([g]) => ui.view==="all" || ui.view===g).map(([g,label]) => {
+    const cs = V.allCats.filter(c => groupOf(c)===g);
+    return cs.length ? `<div class="chipgrp"><span class="grpline">${label}</span>${cs.map(chip).join("")}</div>` : "";
+  }).join("");
+  $("chips").innerHTML = parts || '<span class="muted">No categories in this range yet.</span>';
+}
+function renderKpis(){
+  const m = ui.month, cur = monthTotal(m), prev = monthTotal(V.prev);
+  const tots = V.months.map(monthTotal), sum = r2(tots.reduce((a,b)=>a+b,0)), avg = r2(sum/V.months.length);
+  const sums = catSums(m), top = Object.entries(sums).sort((a,b)=>b[1]-a[1])[0];
+  const hi = Math.max(...tots), hiM = V.months[tots.indexOf(hi)], gs = groupSums(m), gt = r2(gs.house+gs.personal);
+  $("kpis").innerHTML = `
+    <div class="kpi"><div class="k">${lbl(m)} total</div><div class="v">${fmt(cur)}</div><div class="d">${delta(cur,prev,lbl(V.prev))}</div></div>
+    <div class="kpi"><div class="k">House vs personal · ${lbl(m)}</div>
+      <div class="d" style="margin-top:6px"><span class="dot" style="background:var(--house)"></span> House <b>${fmt(gs.house)}</b> <span class="muted">${gt?Math.round(gs.house/gt*100):0}%</span></div>
+      <div class="d"><span class="dot" style="background:var(--personal)"></span> Personal <b>${fmt(gs.personal)}</b> <span class="muted">${gt?Math.round(gs.personal/gt*100):0}%</span></div>
+      <div class="split"><span style="width:${gt?gs.house/gt*100:0}%;background:var(--house)"></span><span style="width:${gt?gs.personal/gt*100:0}%;background:var(--personal)"></span></div></div>
+    <div class="kpi"><div class="k">Average per month</div><div class="v">${fmt(avg)}</div><div class="d muted">over ${V.months.length} month${V.months.length>1?"s":""} · ${delta(cur,avg,"average")}</div></div>
+    <div class="kpi"><div class="k">Total, months shown</div><div class="v">${fmt(sum)}</div><div class="d muted">highest: ${hi?lbl(hiM)+" ("+fmt(hi)+")":"—"}</div></div>
+    <div class="kpi"><div class="k">Biggest category</div><div class="v" style="font-size:20px;line-height:1.5">${top?esc(top[0]):"—"}</div><div class="d muted">${top?fmt(top[1])+" · "+Math.round(top[1]/cur*100)+"% of "+lbl(m):"nothing logged"}</div></div>`;
+}
+function niceMax(v){
+  if (v<=0) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v/p;
+  return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;
+}
+// Bar segments, bottom to top: [label, colour, value]
+function segs(m, cats, sums){
+  if (ui.stack === "group") { const g = {house:0, personal:0}; Object.entries(sums).forEach(([c,v]) => g[groupOf(c)] += v); return [["House","var(--house)",r2(g.house)],["Personal","var(--personal)",r2(g.personal)]]; }
+  return cats.map(c => [c, colorOf(c), sums[c]||0]);
+}
+function renderChart(){
+  const months = V.months, cats = V.cats, n = months.length;
+  const totals = months.map(monthTotal), max = niceMax(Math.max(...totals,1));
+  if (!totals.some(Boolean)) { $("chart").innerHTML = '<div class="empty">Nothing to chart yet. Add an expense, import a backup, or pick a different month.</div>'; return; }
+  const W=760,H=290,L=52,R=10,T=12,B=34, iw=W-L-R, ih=H-T-B, step=iw/n, bw=Math.max(3,Math.min(46,step*0.66));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stacked bar chart of monthly spending, ${lbl(months[0])} to ${lbl(months[n-1])}">`;
+  for (let k=0;k<=4;k++){ const y=T+ih-ih*k/4; s += `<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${kfmt(max*k/4)}</text>`; }
+  const every = Math.ceil(n/12);
+  months.forEach((m,i) => {
+    const x = L+step*i, bx = x+(step-bw)/2, sums = catSums(m); let y = T+ih;
+    if (m===ui.month) s += `<rect class="selbg" x="${x}" y="${T}" width="${step}" height="${ih}" rx="4"/>`;
+    segs(m, cats, sums).forEach(([, col, v]) => { if(!v) return; const h = ih*v/max; y -= h;
+      s += `<rect x="${bx.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h-0.6,0.5).toFixed(1)}" fill="${col}" rx="1.5"/>`; });
+    if (i%every===0 || m===ui.month) s += `<text class="ax" x="${(x+step/2).toFixed(1)}" y="${H-12}" text-anchor="middle">${n>14?shortLbl(m):MN[+m.slice(5)-1]+(m.endsWith("-01")||i===0?" ’"+m.slice(2,4):"")}</text>`;
+    s += `<rect class="hit" data-m="${m}" x="${x.toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${ih}"/>`;
+  });
+  $("chart").innerHTML = s + "</svg>";
+}
+function renderBreakdown(){
+  const m = ui.month, sums = catSums(m), prev = catSums(V.prev), total = monthTotal(m);
+  $("brkTitle").textContent = "Breakdown · "+lbl(m);
+  const rows = Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+  if (!rows.length) { $("breakdown").innerHTML = '<div class="empty">No expenses in '+esc(lbl(m))+'.</div>'; return; }
+  let acc = 0;
+  const stops = rows.map(([c,v]) => { const a = acc/total*100; acc += v; return `${colorOf(c)} ${a.toFixed(2)}% ${(acc/total*100).toFixed(2)}%`; }).join(",");
+  $("breakdown").innerHTML = `<div class="donutbox"><div class="donut" style="background:conic-gradient(${stops})" role="img" aria-label="Share of ${lbl(m)} spending by category"><span>${fmt0(total)}</span></div>
+    <div class="legend">${rows.map(([c,v]) => { const p = prev[c]||0, d = r2(v-p);
+      return `<div><span class="dot" style="background:${colorOf(c)}"></span><span class="n" title="${esc(c)}">${esc(c)}</span><span class="muted">${Math.round(v/total*100)}%</span><b class="num" style="min-width:74px">${fmt(v)}</b>
+      <span class="${d>0?"up":d<0?"down":"flat"}" style="min-width:18px" title="${p?"was "+fmt(p):"new this month"}">${d>0?"▲":d<0?"▼":"–"}</span></div>`; }).join("")}</div></div>`;
+}
+function sorter(s, get){ return (a,b) => { const x=get(a,s.k), y=get(b,s.k); return (typeof x==="string" ? x.localeCompare(y) : x-y) * s.d; }; }
+function spark(vals, col){
+  const max = Math.max(...vals,1), w=84, h=22, n=vals.length; if (n<2) return "";
+  const pts = vals.map((v,i) => `${(i/(n-1)*w).toFixed(1)},${(h-2-(h-4)*v/max).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function renderMatrix(){
+  const ms = V.months, n = ms.length, prevSums = catSums(V.prev), eb = expByName();
+  const rows = V.cats.map(c => { const vals = ms.map(m => catSums(m)[c]||0), total = r2(vals.reduce((a,b)=>a+b,0));
+    return { c, vals, total, avg: r2(total/n), cur: vals[n-1], prev: prevSums[c]||0 }; }).filter(r => r.total>0 || r.cur>0);
+  if (!rows.length) { $("matrix").innerHTML = '<tbody><tr><td class="empty">No expenses in these months yet.</td></tr></tbody>'; return; }
+  const key = (r,k) => k==="c" ? r.c : k==="total" ? r.total : k==="avg" ? r.avg : k==="delta" ? r.cur-r.prev : (r.vals[ms.indexOf(k.slice(2))]||0);
+  rows.sort(sorter(ui.msort, key));
+  const ar = k => ui.msort.k===k ? (ui.msort.d>0?" ▲":" ▼") : "";
+  const th = (k,t,cls="") => `<th class="sortable num ${cls}" data-sort="${k}" aria-sort="${ui.msort.k===k?(ui.msort.d>0?"ascending":"descending"):"none"}">${t}${ar(k)}</th>`;
+  const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}<th>Trend</th></tr></thead>`;
+  const cellsFor = r => { const max = Math.max(...r.vals,1);
+    return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""}</td>${r.vals.map((v,i) =>
+      `<td class="num ${ms[i]===ui.month?"cur":""}" style="${v?`background:color-mix(in srgb, ${colorOf(r.c)} ${Math.round(8+38*v/max)}%, transparent)`:""}">${v?fmt(v):'<span class="muted">—</span>'}</td>`).join("")}
+      <td class="num"><b>${fmt(r.total)}</b></td><td class="num">${fmt(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"")}</td><td>${spark(r.vals,colorOf(r.c))}</td></tr>`; };
+  const body = GROUPS.map(([g,label]) => {
+    const gr = rows.filter(r => groupOf(r.c)===g); if (!gr.length) return "";
+    const vals = ms.map((_,i) => r2(gr.reduce((a,r) => a + r.vals[i], 0))), total = r2(vals.reduce((a,b)=>a+b,0)), cur = vals[n-1], prv = r2(gr.reduce((a,r) => a + r.prev, 0));
+    return `<tr class="grp"><td class="sticky"><span class="dot" style="background:${gcolor(g)}"></span> ${label}</td>${vals.map((v,i) => `<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(total)}</td><td class="num">${fmt(r2(total/n))}</td><td class="num">${delta(cur,prv,"")}</td><td>${spark(vals,gcolor(g))}</td></tr>` + gr.map(cellsFor).join("");
+  }).join("");
+  const tots = ms.map(monthTotal), grand = r2(tots.reduce((a,b)=>a+b,0));
+  const foot = `<tfoot><tr><td class="sticky">Grand total</td>${tots.map((v,i)=>`<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(grand)}</td><td class="num">${fmt(r2(grand/n))}</td><td class="num">${delta(tots[n-1],monthTotal(V.prev),"")}</td><td>${spark(tots,"var(--accent)")}</td></tr></tfoot>`;
+  $("matrix").innerHTML = head + "<tbody>"+body+"</tbody>" + foot;
+}
+function fillCmpSelects(){
+  const [a,b] = extent(), last = b > ui.month ? b : ui.month, list = monthsBetween(a,last).reverse();
+  const opts = list.map(m => `<option value="${m}">${lbl(m)}</option>`).join("");
+  if (!ui.cmpA) ui.cmpA = ui.month; if (!ui.cmpB) ui.cmpB = addM(ui.month,-1);
+  for (const [id,v] of [["cmpA",ui.cmpA],["cmpB",ui.cmpB]]) { $(id).innerHTML = opts + (list.includes(v)?"":`<option value="${v}">${lbl(v)}</option>`); $(id).value = v; }
+}
+function renderCompare(){
+  const A = catSums(ui.cmpA), B = catSums(ui.cmpB), cats = [...new Set([...Object.keys(A),...Object.keys(B)])];
+  if (!cats.length) { $("cmp").innerHTML = '<tbody><tr><td class="empty">Nothing logged in either month.</td></tr></tbody>'; return; }
+  const rows = cats.map(c => ({c, a:A[c]||0, b:B[c]||0, d:r2((A[c]||0)-(B[c]||0))})).sort((x,y) => Math.abs(y.d)-Math.abs(x.d) || x.c.localeCompare(y.c));
+  const maxD = Math.max(...rows.map(r => Math.abs(r.d)),1), ta = monthTotal(ui.cmpA), tb = monthTotal(ui.cmpB), td = r2(ta-tb);
+  const cell = (d,b) => d ? `<span class="${d>0?"up":"down"}">${d>0?"+":"−"}${fmt(Math.abs(d))}${b?` <small>(${(Math.abs(d)/b*100).toFixed(0)}%)</small>`:" <small>new</small>"}</span>` : '<span class="flat">–</span>';
+  $("cmp").innerHTML = `<thead><tr><th>Category</th><th class="num">${lbl(ui.cmpA)}</th><th class="num">${lbl(ui.cmpB)}</th><th class="num">Change</th><th></th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}</td><td class="num">${r.a?fmt(r.a):"—"}</td><td class="num">${r.b?fmt(r.b):"—"}</td><td class="num">${cell(r.d,r.b)}</td>
+      <td style="width:150px"><span class="bar" style="width:${Math.round(Math.abs(r.d)/maxD*100)}%;background:${r.d>0?"var(--bad)":"var(--good)"}"></span></td></tr>`).join("") +
+    `</tbody><tfoot>` + GROUPS.map(([g,label]) => { const a = r2(rows.filter(r => groupOf(r.c)===g).reduce((x,r)=>x+r.a,0)), b = r2(rows.filter(r => groupOf(r.c)===g).reduce((x,r)=>x+r.b,0));
+      return a||b ? `<tr><td><span class="dot" style="background:${gcolor(g)}"></span> ${label} total</td><td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num">${cell(r2(a-b),b)}</td><td></td></tr>` : ""; }).join("") +
+    `<tr><td>Total</td><td class="num">${fmt(ta)}</td><td class="num">${fmt(tb)}</td><td class="num">${cell(td,tb)}</td><td></td></tr></tfoot>`;
+}
+function scopeMonths(){
+  if (ui.scope==="month") return [ui.month];
+  if (ui.scope==="range") return V.months;
+  const [a,b] = extent(); return monthsBetween(a, b>ui.month?b:ui.month);
+}
+function renderEntries(){
+  const q = ui.q.trim().toLowerCase();
+  let list = scopeMonths().flatMap(inMonth).filter(i => !isHidden(i.category) && (!q || (i.category+" "+(i.note||"")).toLowerCase().includes(q)));
+  const src = i => i.recurring ? "recurring" : i.base ? "repo" : "yours";
+  const key = (i,k) => k==="amount" ? i.amount : k==="src" ? src(i) : k==="grp" ? groupOf(i.category) : k==="note" ? (i.note||"") : k==="category" ? i.category : i.date;
+  list = [...list].sort(sorter(ui.tsort, key));
+  const sum = r2(list.reduce((a,i)=>a+i.amount,0));
+  $("entCount").textContent = `${list.length} entr${list.length===1?"y":"ies"} · ${fmt(sum)}`;
+  const ar = k => ui.tsort.k===k ? (ui.tsort.d>0?" ▲":" ▼") : "";
+  const th = (k,t,c="") => `<th class="sortable ${c}" data-tsort="${k}" aria-sort="${ui.tsort.k===k?(ui.tsort.d>0?"ascending":"descending"):"none"}">${t}${ar(k)}</th>`;
+  if (!list.length) { $("entries").innerHTML = '<tbody><tr><td class="empty">No expenses match. Try another month, or add one with “+ Add expense”.</td></tr></tbody>'; return; }
+  $("entries").innerHTML = `<thead><tr>${th("date","Date")}${th("category","Category")}${th("grp","Type")}${th("note","Note")}${th("src","Source")}${th("amount","Amount","num")}<th></th></tr></thead><tbody>` +
+    list.map(i => `<tr><td>${esc(i.date)}</td><td><span class="dot" style="background:${colorOf(i.category)}"></span> ${esc(i.category)}${i.rule?expLabel(i.rule):""}</td>
+      <td><span class="badge ${groupOf(i.category)}">${groupOf(i.category)==="house"?"House":"Personal"}</span></td><td class="muted" style="white-space:normal">${esc(i.note||"")}</td><td><span class="badge ${i.recurring?"rec":""}">${src(i)}</span></td><td class="num">${fmt(i.amount)}</td>
+      <td class="num">${i.recurring||i.base ? "" : `<button data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}" aria-label="Delete">✕</button>`}</td></tr>`).join("") + "</tbody>";
+}
+function renderRules(){
+  const all = [...baseRules.map(r => ({...r, base:true})), ...rules];
+  $("recRows").innerHTML = all.map(r => `<tr><td>${esc(r.name)}${expLabel(r)}</td><td class="num">${fmt(r.amount)}</td>
+    <td class="muted">day ${r.day}, ${esc(r.start)} → ${r.end?esc(r.end):"ongoing"}</td>
+    <td class="num">${r.base ? '<span class="badge">repo</span>' : `<button class="del" data-rdel="${esc(r.id)}" aria-label="Delete">✕</button>`}</td></tr>`).join("") || '<tr><td class="muted">No recurring expenses yet.</td></tr>';
+}
+function renderTpl(){
+  $("tplRows").innerHTML = Object.entries(tpl).map(([c,v]) =>
+    `<tr><td>${esc(c)}</td><td class="num"><input type="number" step="0.01" min="0" value="${Number(v)}" data-tpl="${esc(c)}" style="width:120px;text-align:right" aria-label="${esc(c)} amount"></td></tr>`).join("");
+  updTplTotal();
+}
+function renderGroups(){
+  const names = [...new Set([...CATS, ...Object.keys(GROUP_DEFAULTS), ...Object.keys(groups), ...items.map(i => i.category), ...baseItems.map(i => i.category), ...[...baseRules, ...rules].map(r => r.name)])].sort();
+  $("grpRows").innerHTML = names.map(c => `<tr><td><span class="dot" style="background:${colorOf(c)}"></span> ${esc(c)}</td><td class="num">
+    <select data-grp="${esc(c)}" aria-label="Type for ${esc(c)}"><option value="house" ${groupOf(c)==="house"?"selected":""}>🏠 House</option><option value="personal" ${groupOf(c)==="personal"?"selected":""}>👤 Personal</option></select></td></tr>`).join("");
+}
+$("grpRows").addEventListener("change", e => { const c = e.target.dataset.grp; if (!c) return; groups[c] = e.target.value; saveGroups(); renderAll(); });
+$("viewSeg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; ui.view = b.dataset.view; saveUi(); renderAll(); });
+$("stack").onchange = e => { ui.stack = e.target.value; saveUi(); renderChart(); };
+function renderAll(){
+  compute(); $("month").value = ui.month; $("range").value = ui.range; $("scope").value = ui.scope; $("stack").value = ui.stack;
+  document.querySelectorAll("#viewSeg [data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view===ui.view)));
+  renderChips(); renderGroups(); renderKpis(); renderChart(); renderBreakdown(); renderMatrix(); fillCmpSelects(); renderCompare(); renderEntries();
+  $("catlist").innerHTML = [...new Set([...CATS, ...V.allCats])].sort().map(c => `<option value="${esc(c)}">`).join("");
+}
 
-function resetForm(){ editId=null; $("form").reset(); $("date").value = today(); $("submitBtn").textContent="Add expense"; $("cancelEdit").hidden=true; }
+/* ---------- interactions ---------- */
+function setMonth(m){ if (!/^\d{4}-\d{2}$/.test(m)) return; moved = true; ui.month = m; ui.cmpA = m; ui.cmpB = addM(m,-1); renderAll(); }
+$("month").onchange = e => setMonth(e.target.value || thisMonth());
+$("prevM").onclick = () => setMonth(addM(ui.month,-1));
+$("nextM").onclick = () => setMonth(addM(ui.month,1));
+$("thisM").onclick = () => setMonth(thisMonth());
+$("range").onchange = e => { ui.range = e.target.value; saveUi(); renderAll(); };
+$("scope").onchange = e => { ui.scope = e.target.value; saveUi(); renderEntries(); };
+$("q").oninput = e => { ui.q = e.target.value; renderEntries(); };
+$("cmpA").onchange = e => { ui.cmpA = e.target.value; renderCompare(); };
+$("cmpB").onchange = e => { ui.cmpB = e.target.value; renderCompare(); };
+$("swapAB").onclick = () => { [ui.cmpA, ui.cmpB] = [ui.cmpB, ui.cmpA]; fillCmpSelects(); renderCompare(); };
+$("allCats").onclick = () => { ui.off = []; saveUi(); renderAll(); };
+$("noCats").onclick = () => { ui.off = [...V.allCats]; saveUi(); renderAll(); };
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-chip]"); if (!b) return; const c = b.dataset.chip, s = off();
+  s.has(c) ? s.delete(c) : s.add(c); ui.off = [...s]; saveUi(); renderAll();
+});
+document.addEventListener("click", e => {
+  const ms = e.target.closest("[data-sort]"), ts = e.target.closest("[data-tsort]");
+  if (ms) { const k = ms.dataset.sort; ui.msort = ui.msort.k===k ? {k, d:-ui.msort.d} : {k, d: k==="c"?1:-1}; saveUi(); renderMatrix(); }
+  if (ts) { const k = ts.dataset.tsort; ui.tsort = ui.tsort.k===k ? {k, d:-ui.tsort.d} : {k, d: (k==="date"||k==="amount")?-1:1}; saveUi(); renderEntries(); }
+  const menu = document.querySelector("details.menu"); if (menu.open && !menu.contains(e.target)) menu.open = false;
+});
+/* chart hover + click */
+const tip = $("tip"), wrap = $("chartwrap");
+wrap.addEventListener("mousemove", e => {
+  const h = e.target.closest(".hit"); if (!h) { tip.hidden = true; return; }
+  const m = h.dataset.m, sums = catSums(m), rows = Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+  const gs = {house:0, personal:0}; rows.forEach(([c,v]) => gs[groupOf(c)] += v);
+  tip.innerHTML = `<b>${lbl(m)} · ${fmt(monthTotal(m))}</b><div><span><span class="dot" style="background:var(--house)"></span> House</span><span>${fmt(r2(gs.house))}</span></div><div><span><span class="dot" style="background:var(--personal)"></span> Personal</span><span>${fmt(r2(gs.personal))}</span></div><hr style="border:0;border-top:1px solid rgba(128,128,128,.4);margin:5px 0">` + rows.slice(0,6).map(([c,v]) => `<div><span><span class="dot" style="background:${colorOf(c)}"></span> ${esc(c)}</span><span>${fmt(v)}</span></div>`).join("") + (rows.length>6?`<div class="muted">+${rows.length-6} more</div>`:"");
+  tip.hidden = false; const r = wrap.getBoundingClientRect(); let x = e.clientX-r.left+14; if (x+tip.offsetWidth > r.width) x = e.clientX-r.left-tip.offsetWidth-14;
+  tip.style.left = Math.max(0,x)+"px"; tip.style.top = Math.max(0,e.clientY-r.top-20)+"px";
+});
+wrap.addEventListener("mouseleave", () => tip.hidden = true);
+wrap.addEventListener("click", e => { const h = e.target.closest(".hit"); if (h) setMonth(h.dataset.m); });
 
+/* add / edit dialog */
+function openDlg(rec){
+  editId = rec ? rec.id : null; $("dlgTitle").textContent = rec ? "Edit expense" : "Add expense"; $("submitBtn").textContent = rec ? "Save changes" : "Add expense";
+  $("date").value = rec ? rec.date : (ui.month===thisMonth() ? todayStr() : ui.month+"-01");
+  $("category").value = rec ? rec.category : ""; $("grp").value = rec ? groupOf(rec.category) : "house"; $("amount").value = rec ? rec.amount : ""; $("note").value = rec ? (rec.note||"") : "";
+  $("dlg").showModal(); $("category").focus();
+}
+$("addBtn").onclick = () => openDlg(null);
+$("category").addEventListener("input", () => { const c = $("category").value.trim(); if (c && (groups[c] || GROUP_DEFAULTS[c])) $("grp").value = groupOf(c); });
+$("cancelEdit").onclick = () => $("dlg").close();
 $("form").addEventListener("submit", e => {
   e.preventDefault();
-  const rec = { id: editId || crypto.randomUUID(), date:$("date").value, category:$("category").value,
-                amount: Math.round(parseFloat($("amount").value)*100)/100, note:$("note").value.trim() };
-  if (!(rec.amount >= 0)) return;
-  items = editId ? items.map(i => i.id===editId ? rec : i) : [...items, rec];
-  save(); $("month").value = ym(rec.date); resetForm(); render();
+  const rec = { id: editId || crypto.randomUUID(), date:$("date").value, category:$("category").value.trim(), amount:r2(parseFloat($("amount").value)), note:$("note").value.trim() };
+  if (!rec.category || !/^\d{4}-\d{2}-\d{2}$/.test(rec.date) || !(rec.amount >= 0)) return;
+  items = editId ? items.map(i => i.id===editId ? rec : i) : [...items, rec]; saveItems();
+  if ($("grp").value !== groupOf(rec.category)) { groups[rec.category] = $("grp").value; saveGroups(); }
+  $("dlg").close(); ui.month = ym(rec.date); ui.cmpA = ui.month; ui.cmpB = addM(ui.month,-1); renderAll();
 });
-$("cancelEdit").onclick = resetForm;
-$("month").onchange = render;
-
-$("rows").addEventListener("click", e => {
+$("entries").addEventListener("click", e => {
   const del = e.target.dataset.del, ed = e.target.dataset.edit;
-  if (del && confirm("Delete this expense?")) { items = items.filter(i => i.id!==del); save(); render(); }
-  if (ed) { const i = items.find(x => x.id===ed); editId = ed;
-    $("date").value=i.date; $("category").value=i.category; $("amount").value=i.amount; $("note").value=i.note||"";
-    $("submitBtn").textContent="Save changes"; $("cancelEdit").hidden=false; window.scrollTo({top:0,behavior:"smooth"}); }
+  if (del && confirm("Delete this expense?")) { items = items.filter(i => i.id!==del); saveItems(); renderAll(); }
+  if (ed) openDlg(items.find(x => x.id===ed));
 });
 
-function download(name, text, type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
-$("exportJson").onclick = () => download("house-expenses.json", JSON.stringify({version:2, expenses:items, recurring:rules, template:tpl},null,2), "application/json");
+/* recurring + template */
+$("recStart").value = thisMonth();
+$("recForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = { id: crypto.randomUUID(), name:$("recName").value.trim(), amount:r2(parseFloat($("recAmt").value)),
+              day:Math.min(31,Math.max(1,parseInt($("recDay").value,10)||1)), start:$("recStart").value, end:$("recEnd").value };
+  if (!r.name || !(r.amount >= 0) || !r.start) return;
+  if (r.end && r.end < r.start) { alert("End month is before the start month."); return; }
+  rules = [...rules, r]; saveRules(); $("recForm").reset(); $("recDay").value = 1; $("recStart").value = thisMonth(); renderRules(); renderAll();
+});
+$("recRows").addEventListener("click", e => {
+  const id = e.target.dataset.rdel;
+  if (id && confirm("Delete this recurring expense from all months?")) { rules = rules.filter(r => r.id!==id); saveRules(); renderRules(); renderAll(); }
+});
+function readTpl(){ document.querySelectorAll("[data-tpl]").forEach(inp => { const v = parseFloat(inp.value); tpl[inp.dataset.tpl] = v>=0 ? r2(v) : 0; }); }
+function updTplTotal(){ readTpl(); $("tplTotal").textContent = fmt(r2(Object.values(tpl).reduce((a,b)=>a+b,0))); }
+$("tplRows").addEventListener("input", updTplTotal);
+$("tplSave").onclick = () => { readTpl(); localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); alert("Template saved."); };
+$("tplApply").onclick = () => {
+  readTpl(); const m = ui.month, have = new Set(inMonth(m).map(i => i.category));
+  const add = Object.entries(tpl).filter(([c,v]) => v>0 && !have.has(c)).map(([c,v]) => ({id:crypto.randomUUID(), date:m+"-01", category:c, amount:v, note:"Typical monthly cost"}));
+  if (!add.length) { alert("Nothing to add: every template category is already logged for this month."); return; }
+  items = [...items, ...add]; saveItems(); renderAll();
+};
+
+/* export / import */
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+$("exportJson").onclick = () => download("monthly-expenses.json", JSON.stringify({version:3, expenses:items, recurring:rules, template:tpl, groups}, null, 2), "application/json");
 $("exportCsv").onclick = () => {
-  const q = s => `"${String(s).replace(/"/g,'""')}"`;
-  const safe = s => /^[=+\-@\t\r]/.test(s) ? "'"+s : s;
-  const csv = ["date,category,amount,note", ...items.map(i => [i.date,q(i.category),i.amount,q(safe(i.note||""))].join(","))].join("\n");
-  download("house-expenses.csv", csv, "text/csv");
+  const q = s => `"${String(s).replace(/"/g,'""')}"`, safe = s => /^[=+\-@\t\r]/.test(s) ? "'"+s : s;
+  const [a] = extent(), all = monthsBetween(a, ui.month).flatMap(inMonth);
+  const csv = ["date,category,type,amount,note,source", ...all.map(i => [i.date, q(safe(i.category)), groupOf(i.category), i.amount, q(safe(i.note||"")), i.recurring?"recurring":i.base?"repo":"yours"].join(","))].join("\n");
+  download("monthly-expenses.csv", csv, "text/csv");
 };
 $("importBtn").onclick = () => $("importFile").click();
 $("importFile").onchange = async e => {
   try {
-    const raw = JSON.parse(await e.target.files[0].text());
-    const data = Array.isArray(raw) ? raw : raw.expenses;
+    const raw = JSON.parse(await e.target.files[0].text()), data = Array.isArray(raw) ? raw : raw.expenses;
     if (!Array.isArray(data)) throw 0;
     if (!Array.isArray(raw) && Array.isArray(raw.recurring)) {
       const rids = new Set(rules.map(r => r.id));
       rules = [...rules, ...raw.recurring.filter(r => r && r.name && typeof r.amount==="number" && /^\d{4}-\d{2}$/.test(r.start) && !rids.has(r.id))
-        .map(r => ({id:String(r.id||crypto.randomUUID()), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)),
-                    start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"") ? r.end : ""}))];
+        .map(r => ({id:String(r.id||crypto.randomUUID()), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)), start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"")?r.end:""}))];
       saveRules(); renderRules();
     }
-    const clean = data.filter(i => /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category)
-      .map(i => ({id: String(i.id || crypto.randomUUID()), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||"")}));
-    const ids = new Set(items.map(i=>i.id));
-    items = [...items, ...clean.filter(i => !ids.has(i.id))];
-    save(); render();
-  } catch { alert("Invalid file."); }
+    if (!Array.isArray(raw) && raw.groups && typeof raw.groups==="object") { Object.entries(raw.groups).forEach(([c,g]) => { if ((g==="house"||g==="personal") && !groups[c]) groups[c] = g; }); saveGroups(); }
+    const clean = data.filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category)
+      .map(i => ({id:String(i.id||crypto.randomUUID()), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||"")}));
+    const ids = new Set(items.map(i => i.id)); items = [...items, ...clean.filter(i => !ids.has(i.id))]; saveItems(); renderAll();
+  } catch { alert("That file isn't a valid Monthly Expenses JSON."); }
   e.target.value = "";
 };
 
-// Typical monthly costs template (from the 3624 Monthly Expenses sheet, March 2026; editable, saved only in the visitor's browser)
-const TPL_KEY = "houseExpenses.template.v1";
-const TPL_DEFAULT = {"Mortgage Principal":1110.11,"Mortgage Interest":1569.36,"Escrow":65.63,"HOA / Society":412,
-  "Home Warranty":15,"Condo Insurance":42.68,"Electricity":678.29,"Water":154.76,"Internet":55.29};
-let tpl = JSON.parse(localStorage.getItem(TPL_KEY) || "null") || {...TPL_DEFAULT};
+/* theme */
+function applyTheme(t){ document.documentElement.dataset.theme = t; }
+applyTheme(localStorage.getItem(THEME_KEY) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").onclick = () => { const t = document.documentElement.dataset.theme==="dark" ? "light" : "dark"; localStorage.setItem(THEME_KEY,t); applyTheme(t); };
 
-function renderTpl(){
-  $("tplRows").innerHTML = Object.entries(tpl).map(([c,v]) =>
-    `<tr><td>${esc(c)}</td><td class="num"><input type="number" step="0.01" min="0" value="${Number(v)}" data-tpl="${esc(c)}" style="width:120px;text-align:right"></td></tr>`).join("");
-  updTplTotal();
-}
-function readTpl(){
-  document.querySelectorAll("[data-tpl]").forEach(inp => { const v = parseFloat(inp.value); tpl[inp.dataset.tpl] = v >= 0 ? Math.round(v*100)/100 : 0; });
-}
-function updTplTotal(){ readTpl(); $("tplTotal").textContent = fmt(Object.values(tpl).reduce((a,b)=>a+b,0)); }
-$("tplRows").addEventListener("input", updTplTotal);
-$("tplSave").onclick = () => { readTpl(); localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); alert("Template saved."); };
-$("tplApply").onclick = () => {
-  readTpl();
-  const m = $("month").value;
-  const have = new Set(inMonth(m).map(i => i.category));
-  const add = Object.entries(tpl).filter(([c,v]) => v > 0 && !have.has(c))
-    .map(([c,v]) => ({id: crypto.randomUUID(), date: m+"-01", category: c, amount: v, note: "Typical monthly cost"}));
-  if (!add.length) { alert("Nothing to add: every template category is already logged for this month."); return; }
-  items = [...items, ...add]; save(); render();
-};
-function renderRules(){
-  $("recRows").innerHTML = [...baseRules.map(r => ({...r, base:true})), ...rules].map(r => `<tr><td>${esc(r.name)}${expLabel(r)}</td><td class="num">${fmt(r.amount)}</td>
-    <td class="muted">day ${r.day}, ${esc(r.start)} → ${r.end ? esc(r.end) : "ongoing"}</td>
-    <td class="num">${r.base ? '<span class="muted" title="Defined in recurring.json in the repo">saved in repo</span>' : `<button class="del" data-rdel="${esc(r.id)}">✕</button>`}</td></tr>`).join("")
-    || '<tr><td class="muted">No recurring expenses yet.</td></tr>';
-}
-$("recStart").value = today().slice(0,7);
-$("recForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const r = { id: crypto.randomUUID(), name: $("recName").value.trim(), amount: Math.round(parseFloat($("recAmt").value)*100)/100,
-              day: Math.min(31, Math.max(1, parseInt($("recDay").value,10)||1)), start: $("recStart").value, end: $("recEnd").value };
-  if (!r.name || !(r.amount >= 0) || !r.start) return;
-  if (r.end && r.end < r.start) { alert("End month is before the start month."); return; }
-  rules = [...rules, r]; saveRules(); $("recForm").reset(); $("recDay").value = 1; $("recStart").value = today().slice(0,7);
-  renderRules(); render();
-});
-$("recRows").addEventListener("click", e => {
-  const id = e.target.dataset.rdel;
-  if (id && confirm("Delete this recurring expense from all months?")) { rules = rules.filter(r => r.id !== id); saveRules(); renderRules(); render(); }
-});
-renderRules();
-renderTpl();
-render();
-fetch("expenses.json").then(r => r.ok ? r.json() : []).then(j => {
-  const mine = new Set(items.map(i => i.id)); // skip anything already imported into this browser
-  baseItems = (Array.isArray(j) ? j : []).filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category && !mine.has(String(i.id)))
+/* load repo data, then render */
+renderRules(); renderTpl(); renderAll();
+Promise.all([
+  fetch("expenses.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("recurring.json").then(r => r.ok ? r.json() : []).catch(() => [])
+]).then(([ex, rc]) => {
+  const mine = new Set(items.map(i => i.id));   // skip anything already imported into this browser
+  baseItems = (Array.isArray(ex) ? ex : []).filter(i => i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && typeof i.amount==="number" && i.category && !mine.has(String(i.id)))
     .map(i => ({id:"repo-"+String(i.id), date:i.date, category:String(i.category), amount:i.amount, note:String(i.note||""), base:true}));
-  render();
-}).catch(() => {});
-fetch("recurring.json").then(r => r.ok ? r.json() : []).then(j => {
-  baseRules = (Array.isArray(j) ? j : []).filter(r => r && r.name && typeof r.amount==="number" && /^\d{4}-\d{2}$/.test(r.start))
-    .map(r => ({id:"repo-"+String(r.id||r.name), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)),
-                start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"") ? r.end : ""}));
-  renderRules(); render();
-}).catch(() => {});
+  baseRules = (Array.isArray(rc) ? rc : []).filter(r => r && r.name && typeof r.amount==="number" && /^\d{4}-\d{2}$/.test(r.start))
+    .map(r => ({id:"repo-"+String(r.id||r.name), name:String(r.name), amount:r.amount, day:Math.min(31,Math.max(1,parseInt(r.day,10)||1)), start:r.start, end:/^\d{4}-\d{2}$/.test(r.end||"")?r.end:""}));
+  cache.clear();
+  if (!moved) { ui.month = pickMonth([...items, ...baseItems]); ui.cmpA = ui.month; ui.cmpB = addM(ui.month,-1); }
+  renderRules(); renderAll();
+});
 </script>
 </body>
 </html>
