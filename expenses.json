@@ -28,9 +28,9 @@
   {"id": "condo-insurance-2025-12", "date": "2025-12-26", "category": "Condo Insurance", "amount": 42.68, "note": "Card charge"},
   {"id": "water-2026-01", "date": "2026-01-12", "category": "Water, Trash & Sewer", "amount": 154.76, "note": "City bill dated 2025-12-16"},
   {"id": "electricity-2026-01", "date": "2026-01-19", "category": "Electricity", "amount": 673.12, "note": "Bill 01/02/2026"},
-  {"id": "property-tax-2026-01", "date": "2026-01-21", "category": "Property Tax", "amount": 4099.6, "note": "Property tax payment"},
+  {"id": "property-tax-2026-01", "date": "2026-01-21", "category": "Property Tax", "amount": 4099.6, "note": "Property tax payment", "url": "https://www.dallascounty.org/tax/", "link": "Dallas County Tax Office"},
   {"id": "condo-insurance-2026-01", "date": "2026-01-27", "category": "Condo Insurance", "amount": 42.68, "note": "Card charge"},
-  {"id": "school-tax-2026-01", "date": "2026-01-31", "category": "School Tax", "amount": 3708.04, "note": "2025 school tax statement, amount before any late penalty"},
+  {"id": "school-tax-2026-01", "date": "2026-01-31", "category": "Property Tax", "amount": 3708.04, "note": "2025 school tax statement, amount before any late penalty", "url": "https://www.irvingisd.net/departments-services/tax-office/home", "link": "Irving ISD Tax Office"},
   {"id": "mortgage-escrow-adjustment-2026-02", "date": "2026-02-01", "category": "Escrow", "amount": 65.63, "note": "Escrow adjustment"},
   {"id": "phone-2026-02", "date": "2026-02-08", "category": "Phone", "amount": 327.9, "note": "T-Mobile bill"},
   {"id": "water-2026-02", "date": "2026-02-10", "category": "Water, Trash & Sewer", "amount": 149.6, "note": "City bill dated 2026-01-16"},
@@ -96,6 +96,6 @@
   {"id": "electricity-2026-11", "date": "2026-11-18", "category": "Electricity", "amount": 242.38, "note": "Bill 11/02/2026"},
   {"id": "ownwell-1598517", "date": "2026-11-23", "category": "Property Tax Appeal", "amount": 112.3, "note": "Ownwell invoice"},
   {"id": "water-2026-12", "date": "2026-12-11", "category": "Water, Trash & Sewer", "amount": 165.35, "note": "City bill dated 2026-11-16"},
-  {"id": "property-tax-2027-01", "date": "2027-01-31", "category": "Property Tax", "amount": 3895.2, "note": "2026 tax statement, due by Jan 31, 2027 (not paid yet)"},
-  {"id": "school-tax-2027-01", "date": "2027-01-31", "category": "School Tax", "amount": 3400.1, "note": "2026 school tax statement, no penalty if paid by Feb 1, 2027 (not paid yet)"}
+  {"id": "property-tax-2027-01", "date": "2027-01-31", "category": "Property Tax", "amount": 3895.2, "note": "2026 tax statement, due by Jan 31, 2027 (not paid yet)", "url": "https://www.dallascounty.org/tax/", "link": "Dallas County Tax Office"},
+  {"id": "school-tax-2027-01", "date": "2027-01-31", "category": "Property Tax", "amount": 3400.1, "note": "2026 school tax statement, no penalty if paid by Feb 1, 2027 (not paid yet)", "url": "https://www.irvingisd.net/departments-services/tax-office/home", "link": "Irving ISD Tax Office"}
 ]

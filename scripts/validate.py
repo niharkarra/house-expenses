@@ -30,6 +30,7 @@ for n, e in enumerate(expenses, 1):
     else: seen.add(e["id"])
     if not DATE.match(str(e.get("date", ""))): errors.append(f"{where}: date must be YYYY-MM-DD")
     if not str(e.get("category", "")).strip(): errors.append(f"{where}: missing category")
+    if e.get("url") and not re.match(r"^https?://\S+$", str(e["url"])): errors.append(f"{where}: url must start with http:// or https://")
     if not isinstance(e.get("amount"), (int, float)) or isinstance(e.get("amount"), bool) or e["amount"] < 0:
         errors.append(f"{where}: amount must be a number >= 0")
 
@@ -43,6 +44,7 @@ for n, r in enumerate(rules, 1):
     elif r["id"] in rseen: errors.append(f"{where}: duplicate id {r['id']}")
     else: rseen.add(r["id"])
     if not str(r.get("name", "")).strip(): errors.append(f"{where}: missing name")
+    if r.get("url") and not re.match(r"^https?://\S+$", str(r["url"])): errors.append(f"{where}: url must start with http:// or https://")
     if not isinstance(r.get("amount"), (int, float)) or r["amount"] < 0: errors.append(f"{where}: amount must be a number >= 0")
     if not isinstance(r.get("day"), int) or not 1 <= r["day"] <= 31: errors.append(f"{where}: day must be 1-31")
     if not MONTH.match(str(r.get("start", ""))): errors.append(f"{where}: start must be YYYY-MM")
