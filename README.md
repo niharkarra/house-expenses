@@ -20,7 +20,7 @@ A small, fast tracker for everything you pay each month, split into **house** co
 - **Summary cards** – the month's total with the change from last month, the house and personal split, the average per month, the total for the months shown, and the biggest category.
 - **Stacked bar chart** – one bar per month, stacked by category or by house vs personal. Hover for the breakdown, click a bar to jump to that month.
 - **Breakdown** – a donut and list for the selected month, with a ▲/▼ for each category against the month before.
-- **Month-wise comparison table** – a House section and a Personal section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Darker cells mean a higher amount for that row, and a small trend line sits at the end of each row.
+- **Month-wise comparison table** – a House section and a Personal section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Darker cells mean a higher amount for that row.
 - **Always-visible rows** – categories you expect to fill in later (Internet, Property Tax, School Tax, Tesla Car Insurance, NTTA TollTag, Costco Membership) keep a row in the comparison table even when empty. Click a blank cell to add an entry for that category and month. Change the list under **Categories** at the bottom of the page.
 - **Compare two months** – pick any two months and see every category's change in dollars and percent, biggest first, with house and personal subtotals.
 - **Category filter** – tap the colored chips to hide or show categories. Every number, chart and table follows the filter.

@@ -61,7 +61,6 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
 .chartwrap{position:relative}
 svg{display:block;width:100%;height:auto}
-svg.spark{display:inline-block;width:84px;height:22px;vertical-align:middle}
 svg .grid{stroke:var(--line);stroke-width:1}
 svg .ax{fill:var(--muted);font-size:11px}
 svg .selbg{fill:var(--accent);opacity:.1}
@@ -471,11 +470,6 @@ function renderBreakdown(){
       <span class="${d>0?"up":d<0?"down":"flat"}" style="min-width:18px" title="${p?"was "+fmt(p):"new this month"}">${d>0?"▲":d<0?"▼":"–"}</span></div>`; }).join("")}</div></div>`;
 }
 function sorter(s, get){ return (a,b) => { const x=get(a,s.k), y=get(b,s.k); return (typeof x==="string" ? x.localeCompare(y) : x-y) * s.d; }; }
-function spark(vals, col){
-  const max = Math.max(...vals,1), w=84, h=22, n=vals.length; if (n<2) return "";
-  const pts = vals.map((v,i) => `${(i/(n-1)*w).toFixed(1)},${(h-2-(h-4)*v/max).toFixed(1)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-}
 function renderMatrix(){
   const ms = V.months, n = ms.length, prevSums = catSums(V.prev), eb = expByName();
   const names = [...V.cats, ...pinned.filter(c => !V.cats.includes(c) && !isHidden(c))];
@@ -486,19 +480,19 @@ function renderMatrix(){
   rows.sort(sorter(ui.msort, key));
   const ar = k => ui.msort.k===k ? (ui.msort.d>0?" ▲":" ▼") : "";
   const th = (k,t,cls="") => `<th class="sortable num ${cls}" data-sort="${k}" aria-sort="${ui.msort.k===k?(ui.msort.d>0?"ascending":"descending"):"none"}">${t}${ar(k)}</th>`;
-  const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}<th>Trend</th></tr></thead>`;
+  const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}</tr></thead>`;
   const cellsFor = r => { const max = Math.max(...r.vals,1);
     return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""}</td>${r.vals.map((v,i) =>
       v ? `<td class="num ${ms[i]===ui.month?"cur":""}" style="background:color-mix(in srgb, ${colorOf(r.c)} ${Math.round(8+38*v/max)}%, transparent)">${fmt(v)}</td>`
         : `<td class="num addcell ${ms[i]===ui.month?"cur":""}" data-addcat="${esc(r.c)}" data-addmonth="${ms[i]}" title="Click to add ${esc(r.c)} for ${lbl(ms[i])}"><span class="muted">—</span></td>`).join("")}
-      <td class="num"><b>${fmt(r.total)}</b></td><td class="num">${fmt(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"")}</td><td>${spark(r.vals,colorOf(r.c))}</td></tr>`; };
+      <td class="num"><b>${fmt(r.total)}</b></td><td class="num">${fmt(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"")}</td></tr>`; };
   const body = GROUPS.map(([g,label]) => {
     const gr = rows.filter(r => groupOf(r.c)===g); if (!gr.length) return "";
     const vals = ms.map((_,i) => r2(gr.reduce((a,r) => a + r.vals[i], 0))), total = r2(vals.reduce((a,b)=>a+b,0)), cur = vals[n-1], prv = r2(gr.reduce((a,r) => a + r.prev, 0));
-    return `<tr class="grp"><td class="sticky"><span class="dot" style="background:${gcolor(g)}"></span> ${label}</td>${vals.map((v,i) => `<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(total)}</td><td class="num">${fmt(r2(total/n))}</td><td class="num">${delta(cur,prv,"")}</td><td>${spark(vals,gcolor(g))}</td></tr>` + gr.map(cellsFor).join("");
+    return `<tr class="grp"><td class="sticky"><span class="dot" style="background:${gcolor(g)}"></span> ${label}</td>${vals.map((v,i) => `<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(total)}</td><td class="num">${fmt(r2(total/n))}</td><td class="num">${delta(cur,prv,"")}</td></tr>` + gr.map(cellsFor).join("");
   }).join("");
   const tots = ms.map(monthTotal), grand = r2(tots.reduce((a,b)=>a+b,0));
-  const foot = `<tfoot><tr><td class="sticky">Grand total</td>${tots.map((v,i)=>`<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(grand)}</td><td class="num">${fmt(r2(grand/n))}</td><td class="num">${delta(tots[n-1],monthTotal(V.prev),"")}</td><td>${spark(tots,"var(--accent)")}</td></tr></tfoot>`;
+  const foot = `<tfoot><tr><td class="sticky">Grand total</td>${tots.map((v,i)=>`<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(grand)}</td><td class="num">${fmt(r2(grand/n))}</td><td class="num">${delta(tots[n-1],monthTotal(V.prev),"")}</td></tr></tfoot>`;
   $("matrix").innerHTML = head + "<tbody>"+body+"</tbody>" + foot;
 }
 function fillCmpSelects(){
