@@ -270,18 +270,20 @@ a{color:var(--accent)}
 
 <script>
 "use strict";
-const CATS = ["Rent / Mortgage","Utilities","Electricity","Water","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
+const CATS = ["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Groceries","Maintenance & Repairs","Cleaning","Furniture & Decor","Insurance","Property Tax","Property Tax Appeal","School Tax","HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance","Phone","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"];
 const PAL = ["#4f7cff","#f5a623","#2bb673","#e5484d","#8e6bff","#06b6d4","#ec4899","#a16207","#84cc16","#f97316","#14b8a6","#64748b","#d946ef","#0ea5e9"];
 const KEY="houseExpenses.v1", RULES_KEY="houseExpenses.recurring.v1", TPL_KEY="houseExpenses.template.v1",
-      UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v1", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1";  // storage keys keep the old prefix so existing data is not lost
+      UI_KEY="houseExpenses.ui.v1", COL_KEY="houseExpenses.colors.v2", THEME_KEY="houseExpenses.theme", GRP_KEY="houseExpenses.groups.v1";  // storage keys keep the old prefix so existing data is not lost
 // Which side each category belongs to by default. Unknown categories count as personal until you change them.
 const GROUP_DEFAULTS = {};
-["Rent / Mortgage","Utilities","Electricity","Water","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
+["Rent / Mortgage","Utilities","Electricity","Water, Trash & Sewer","Gas","Internet","Maintenance & Repairs","Cleaning","Furniture & Decor","Property Tax","Property Tax Appeal","School Tax",
  "HOA / Society","Mortgage Principal","Mortgage Interest","Escrow","Home Warranty","Condo Insurance"].forEach(c => GROUP_DEFAULTS[c] = "house");
 ["Groceries","Insurance","Phone","AAA Membership","Car Insurance","Subscriptions","Dining","Transport","Health","Entertainment","Other"].forEach(c => GROUP_DEFAULTS[c] = "personal");
+// Categories that were renamed. Anything saved in this browser under the old name is moved to the new one on load.
+const RENAMED = {"Water":"Water, Trash & Sewer"};
 const GROUPS = [["house","🏠 House"],["personal","👤 Personal"]];
 const TPL_DEFAULT = {"Mortgage Principal":1110.11,"Mortgage Interest":1569.36,"Escrow":65.63,"HOA / Society":412,
-  "Home Warranty":15,"Condo Insurance":42.68,"Electricity":678.29,"Water":154.76,"Internet":55.29};
+  "Home Warranty":15,"Condo Insurance":42.68,"Electricity":678.29,"Water, Trash & Sewer":154.76,"Internet":55.29};
 const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -317,8 +319,15 @@ let colors = load(COL_KEY,{});
 let groups = load(GRP_KEY,{});   // your overrides: category -> "house" | "personal"
 const groupOf = c => groups[c] || GROUP_DEFAULTS[c] || "personal";
 const gcolor = g => g==="house" ? "var(--house)" : "var(--personal)";
+(function migrateRenames(){
+  let hit = false; const fix = c => RENAMED[c] || c;
+  items.forEach(i => { if (RENAMED[i.category]) { i.category = fix(i.category); hit = true; } });
+  rules.forEach(r => { if (RENAMED[r.name]) { r.name = fix(r.name); hit = true; } });
+  for (const store of [tpl, groups, colors]) for (const old of Object.keys(RENAMED)) if (old in store) { if (!(RENAMED[old] in store)) store[RENAMED[old]] = store[old]; delete store[old]; hit = true; }
+  if (hit) { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(RULES_KEY, JSON.stringify(rules)); localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); localStorage.setItem(GRP_KEY, JSON.stringify(groups)); localStorage.setItem(COL_KEY, JSON.stringify(colors)); }
+})();
 const ui = Object.assign({range:"6", off:[], msort:{k:"total",d:-1}, tsort:{k:"date",d:-1}, scope:"month", view:"all", stack:"category"}, load(UI_KEY,{}));
-ui.month = latestDataMonth(); ui.q = ""; ui.cmpA = ""; ui.cmpB = "";
+ui.off = ui.off.map(c => RENAMED[c] || c); ui.month = latestDataMonth(); ui.q = ""; ui.cmpA = ""; ui.cmpB = "";
 let editId = null, V = null, cache = new Map(), moved = false;
 const off = () => new Set(ui.off);
 const isHidden = c => ui.off.includes(c) || (ui.view!=="all" && groupOf(c)!==ui.view);
@@ -539,7 +548,7 @@ function renderTpl(){
 }
 function renderGroups(){
   const names = [...new Set([...CATS, ...Object.keys(GROUP_DEFAULTS), ...Object.keys(groups), ...items.map(i => i.category), ...baseItems.map(i => i.category), ...[...baseRules, ...rules].map(r => r.name)])].sort();
-  $("grpRows").innerHTML = names.map(c => `<tr><td><span class="dot" style="background:${colorOf(c)}"></span> ${esc(c)}</td><td class="num">
+  $("grpRows").innerHTML = names.map(c => `<tr><td><span class="dot" style="background:${colors[c]!=null ? PAL[colors[c]] : "var(--line)"}"></span> ${esc(c)}</td><td class="num">
     <select data-grp="${esc(c)}" aria-label="Type for ${esc(c)}"><option value="house" ${groupOf(c)==="house"?"selected":""}>🏠 House</option><option value="personal" ${groupOf(c)==="personal"?"selected":""}>👤 Personal</option></select></td></tr>`).join("");
 }
 $("grpRows").addEventListener("change", e => { const c = e.target.dataset.grp; if (!c) return; groups[c] = e.target.value; saveGroups(); renderAll(); });
