@@ -96,6 +96,7 @@ tfoot td{font-weight:700;background:var(--soft)}
 .chipgrp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .grpline{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:84px}
 td.addcell{cursor:pointer}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
 td.addcell:hover{background:var(--soft);outline:1px dashed var(--accent);outline-offset:-3px}
 tr.grp td{background:var(--soft);font-weight:700}
 tr.grp td.sticky{background:var(--soft)}
@@ -115,6 +116,43 @@ details.manage>summary::before{content:"▸ ";color:var(--muted)}
 details.manage[open]>summary::before{content:"▾ "}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
 a{color:var(--accent)}
+/* readability pass */
+.cleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--muted)}
+#matrix th,#matrix td{padding:11px 10px;font-size:15px}
+#matrix td.sticky,#matrix th.sticky{white-space:normal;min-width:150px;max-width:230px}
+.donutbox{flex-direction:column;align-items:stretch}
+.donutbox .donut{align-self:center;width:170px;height:170px}
+.donutbox .legend{min-width:0}
+.legend div{padding:3px 0;border-bottom:1px solid var(--line)}
+.legend div:last-child{border-bottom:0}
+body{font-size:16px;line-height:1.55}
+main{padding-top:26px}
+h1{font-size:30px}
+h2{font-size:20px;margin:0 0 6px}
+.sub{font-size:15px}
+.hint{font-size:14.5px}
+.card{padding:22px;margin-bottom:24px;border-radius:16px}
+table{font-size:15.5px}
+th{font-size:13px;letter-spacing:.01em}
+th,td{padding:12px 14px}
+.kpis{gap:16px;margin-bottom:24px}
+.kpi{padding:18px 20px}
+.kpi .k{font-size:13px}
+.kpi .v{font-size:32px}
+.kpi .d{font-size:14.5px}
+.headline{font-size:20px;line-height:1.6;margin:0 0 20px;padding:18px 22px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px}
+.headline b{font-variant-numeric:tabular-nums}
+.controls{padding:12px 18px;margin-bottom:12px;top:8px;gap:18px;align-items:flex-end}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.jump a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:14px}
+.jump a:hover{background:var(--soft)}
+[id^="sec-"],#headline{scroll-margin-top:96px}
+.legend div{font-size:14.5px}
+.legend .n{white-space:normal;overflow:visible}
+.chip{font-size:14px;padding:6px 12px}
+.badge{font-size:12px}
+details.manage>summary{font-size:17px}
+.seg3 button{font-size:15px}
 @media (max-width:700px){.controls{position:static}.kpi .v{font-size:23px}}
 @media print{.controls,.top .row,button,details.menu{display:none!important}.card,.kpi{box-shadow:none}}
 </style>
@@ -140,6 +178,10 @@ a{color:var(--accent)}
     </div>
   </header>
 
+  <nav class="jump" aria-label="Jump to a section">
+    <a href="#headline">Overview</a><a href="#sec-charts">Charts</a><a href="#sec-compare">Month by month</a><a href="#sec-two">Compare two months</a><a href="#sec-list">All expenses</a>
+  </nav>
+
   <section class="card controls" aria-label="Filters">
     <label class="f">Month
       <span class="mnav">
@@ -160,15 +202,23 @@ a{color:var(--accent)}
         <option value="24">Last 24</option><option value="ytd">Year to date</option><option value="all">Everything</option>
       </select>
     </label>
-    <div style="flex:1;min-width:260px">
-      <div class="muted" style="font-size:12px;margin-bottom:4px">Categories <button class="link" id="allCats">all</button><button class="link" id="noCats">none</button></div>
-      <div class="chips" id="chips"></div>
-    </div>
   </section>
+
+  <section class="card" style="padding:14px 22px">
+    <details class="manage" id="filterCard">
+      <summary id="filterSummary">Filter categories</summary>
+      <div style="margin-top:14px">
+        <div class="muted" style="font-size:13px;margin-bottom:6px">Tap a category to hide or show it. Every number on the page follows. <button class="link" id="allCats">show all</button><button class="link" id="noCats">hide all</button></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </details>
+  </section>
+
+  <p class="headline" id="headline" aria-live="polite"></p>
 
   <section class="kpis" id="kpis" aria-live="polite"></section>
 
-  <section class="grid2">
+  <section class="grid2" id="sec-charts">
     <div class="card">
       <div class="card-head"><div><h2>Spending by month</h2><p class="hint">Click a bar to jump to that month.</p></div>
         <label class="f">Stack by <select id="stack"><option value="category">Category</option><option value="group">House vs personal</option></select></label></div>
@@ -180,14 +230,15 @@ a{color:var(--accent)}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="sec-compare">
     <div class="card-head">
-      <div><h2>Month-wise comparison</h2><p class="hint">Click any column header to sort. Darker cells are higher for that row. Red means up, green means down.</p></div>
+      <div><h2>Month-wise comparison</h2><p class="hint">Click any column header to sort. A darker cell means a higher amount for that row. Red means up, green means down. Click a blank cell to add an entry.</p></div>
+      <label class="chk"><input type="checkbox" id="cents"> Show cents</label>
     </div>
     <div class="tablewrap"><table id="matrix"></table></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="sec-two">
     <div class="card-head">
       <div><h2>Compare two months</h2><p class="hint">Biggest changes first.</p></div>
       <div class="row">
@@ -199,7 +250,7 @@ a{color:var(--accent)}
     <div class="tablewrap"><table id="cmp"></table></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="sec-list">
     <div class="card-head">
       <div><h2>Expenses</h2><p class="hint" id="entCount"></p></div>
       <div class="row">
@@ -328,7 +379,7 @@ const gcolor = g => g==="house" ? "var(--house)" : "var(--personal)";
   for (const store of [tpl, groups, colors]) for (const old of Object.keys(RENAMED)) if (old in store) { if (!(RENAMED[old] in store)) store[RENAMED[old]] = store[old]; delete store[old]; hit = true; }
   if (hit) { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(RULES_KEY, JSON.stringify(rules)); localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); localStorage.setItem(GRP_KEY, JSON.stringify(groups)); localStorage.setItem(COL_KEY, JSON.stringify(colors)); }
 })();
-const ui = Object.assign({range:"6", off:[], msort:{k:"total",d:-1}, tsort:{k:"date",d:-1}, scope:"month", view:"all", stack:"category"}, load(UI_KEY,{}));
+const ui = Object.assign({range:"6", off:[], msort:{k:"total",d:-1}, tsort:{k:"date",d:-1}, scope:"month", view:"all", stack:"category", cents:false}, load(UI_KEY,{}));
 ui.off = ui.off.map(c => RENAMED[c] || c); ui.month = latestDataMonth(); ui.q = ""; ui.cmpA = ""; ui.cmpB = "";
 let editId = null, V = null, cache = new Map(), moved = false;
 const off = () => new Set(ui.off);
@@ -337,7 +388,7 @@ const saveItems = () => { localStorage.setItem(KEY, JSON.stringify(items)); cach
 const savePinned = () => localStorage.setItem(PIN_KEY, JSON.stringify(pinned));
 const saveGroups = () => localStorage.setItem(GRP_KEY, JSON.stringify(groups));
 const saveRules = () => { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); cache.clear(); };
-const saveUi = () => localStorage.setItem(UI_KEY, JSON.stringify({range:ui.range, off:ui.off, msort:ui.msort, tsort:ui.tsort, scope:ui.scope, view:ui.view, stack:ui.stack}));
+const saveUi = () => localStorage.setItem(UI_KEY, JSON.stringify({range:ui.range, off:ui.off, msort:ui.msort, tsort:ui.tsort, scope:ui.scope, view:ui.view, stack:ui.stack, cents:ui.cents}));
 function colorOf(c){
   if (colors[c] == null) { colors[c] = Object.keys(colors).length % PAL.length; localStorage.setItem(COL_KEY, JSON.stringify(colors)); }
   return PAL[colors[c]];
@@ -400,11 +451,13 @@ function compute(){
 }
 
 /* ---------- rendering ---------- */
-function delta(cur, prev, label){
+const fdate = d => MN[+d.slice(5,7)-1]+" "+(+d.slice(8))+", "+d.slice(0,4);
+function delta(cur, prev, label, f){
+  f = f || fmt;
   const d = r2(cur-prev);
   if (!d) return `<span class="flat">no change${label?" vs "+label:""}</span>`;
   const pct = prev ? ` (${Math.abs(d/prev*100).toFixed(0)}%)` : "";
-  return `<span class="${d>0?"up":"down"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))}${pct}${label?" vs "+label:""}</span>`;
+  return `<span class="${d>0?"up":"down"}">${d>0?"▲":"▼"} ${f(Math.abs(d))}${pct}${label?" vs "+label:""}</span>`;
 }
 function renderChips(){
   const chip = c => { const col = colorOf(c);
@@ -413,6 +466,8 @@ function renderChips(){
     const cs = V.allCats.filter(c => groupOf(c)===g);
     return cs.length ? `<div class="chipgrp"><span class="grpline">${label}</span>${cs.map(chip).join("")}</div>` : "";
   }).join("");
+  const hidden = V.allCats.filter(c => ui.off.includes(c)).length;
+  $("filterSummary").textContent = hidden ? `Filter categories · ${hidden} hidden` : `Filter categories · showing all ${V.allCats.length}`;
   $("chips").innerHTML = parts || '<span class="muted">No categories in this range yet.</span>';
 }
 function renderKpis(){
@@ -420,15 +475,18 @@ function renderKpis(){
   const tots = V.months.map(monthTotal), sum = r2(tots.reduce((a,b)=>a+b,0)), avg = r2(sum/V.months.length);
   const sums = catSums(m), top = Object.entries(sums).sort((a,b)=>b[1]-a[1])[0];
   const hi = Math.max(...tots), hiM = V.months[tots.indexOf(hi)], gs = groupSums(m), gt = r2(gs.house+gs.personal);
+  const dd = r2(cur-prev), top2 = top ? top[0] : "";
+  $("headline").innerHTML = cur
+    ? `In <b>${lbl(m)}</b> you spent <b>${fmt(cur)}</b>${prev ? `, <b>${fmt(Math.abs(dd))}</b> ${dd<0?"less":dd>0?"more":"the same"}${dd?"":" "} than in ${lbl(V.prev)}` : ""}. House costs were <b>${fmt(gs.house)}</b> (${gt?Math.round(gs.house/gt*100):0}%) and personal <b>${fmt(gs.personal)}</b> (${gt?Math.round(gs.personal/gt*100):0}%). The biggest category was <b>${esc(top2)}</b> at ${fmt(top[1])}.`
+    : `Nothing is logged for <b>${lbl(m)}</b> yet. Pick another month, or use “+ Add expense”.`;
   $("kpis").innerHTML = `
     <div class="kpi"><div class="k">${lbl(m)} total</div><div class="v">${fmt(cur)}</div><div class="d">${delta(cur,prev,lbl(V.prev))}</div></div>
     <div class="kpi"><div class="k">House vs personal · ${lbl(m)}</div>
       <div class="d" style="margin-top:6px"><span class="dot" style="background:var(--house)"></span> House <b>${fmt(gs.house)}</b> <span class="muted">${gt?Math.round(gs.house/gt*100):0}%</span></div>
       <div class="d"><span class="dot" style="background:var(--personal)"></span> Personal <b>${fmt(gs.personal)}</b> <span class="muted">${gt?Math.round(gs.personal/gt*100):0}%</span></div>
       <div class="split"><span style="width:${gt?gs.house/gt*100:0}%;background:var(--house)"></span><span style="width:${gt?gs.personal/gt*100:0}%;background:var(--personal)"></span></div></div>
-    <div class="kpi"><div class="k">Average per month</div><div class="v">${fmt(avg)}</div><div class="d muted">over ${V.months.length} month${V.months.length>1?"s":""} · ${delta(cur,avg,"average")}</div></div>
-    <div class="kpi"><div class="k">Total, months shown</div><div class="v">${fmt(sum)}</div><div class="d muted">highest: ${hi?lbl(hiM)+" ("+fmt(hi)+")":"—"}</div></div>
-    <div class="kpi"><div class="k">Biggest category</div><div class="v" style="font-size:20px;line-height:1.5">${top?esc(top[0]):"—"}</div><div class="d muted">${top?fmt(top[1])+" · "+Math.round(top[1]/cur*100)+"% of "+lbl(m):"nothing logged"}</div></div>`;
+    <div class="kpi"><div class="k">Average per month</div><div class="v">${fmt(avg)}</div><div class="d">${delta(cur,avg,"average")}</div><div class="d muted" style="margin-top:4px">${V.months.length} month${V.months.length>1?"s":""}: ${fmt(sum)} in total.<br>Highest: ${hi?lbl(hiM)+" ("+fmt(hi)+")":"—"}</div></div>
+    <div class="kpi"><div class="k">Biggest category</div><div class="v" style="font-size:24px;line-height:1.4">${top?esc(top[0]):"—"}</div><div class="d muted">${top?fmt(top[1])+" · "+Math.round(top[1]/cur*100)+"% of "+lbl(m):"nothing logged"}</div></div>`;
 }
 function niceMax(v){
   if (v<=0) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v/p;
@@ -437,7 +495,8 @@ function niceMax(v){
 // Bar segments, bottom to top: [label, colour, value]
 function segs(m, cats, sums){
   if (ui.stack === "group") { const g = {house:0, personal:0}; Object.entries(sums).forEach(([c,v]) => g[groupOf(c)] += v); return [["House","var(--house)",r2(g.house)],["Personal","var(--personal)",r2(g.personal)]]; }
-  return cats.map(c => [c, colorOf(c), sums[c]||0]);
+  const top = cats.slice(0,6), rest = r2(cats.slice(6).reduce((a,c) => a + (sums[c]||0), 0));
+  return [...top.map(c => [c, colorOf(c), sums[c]||0]), ...(cats.length>6 ? [["Everything else","#9aa3b5",rest]] : [])];
 }
 function renderChart(){
   const months = V.months, cats = V.cats, n = months.length;
@@ -455,7 +514,9 @@ function renderChart(){
     if (i%every===0 || m===ui.month) s += `<text class="ax" x="${(x+step/2).toFixed(1)}" y="${H-12}" text-anchor="middle">${n>14?shortLbl(m):MN[+m.slice(5)-1]+(m.endsWith("-01")||i===0?" ’"+m.slice(2,4):"")}</text>`;
     s += `<rect class="hit" data-m="${m}" x="${x.toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${ih}"/>`;
   });
-  $("chart").innerHTML = s + "</svg>";
+  const legendItems = ui.stack==="group" ? [["House","var(--house)"],["Personal","var(--personal)"]]
+    : [...cats.slice(0,6).map(c => [c, colorOf(c)]), ...(cats.length>6 ? [["Everything else","#9aa3b5"]] : [])];
+  $("chart").innerHTML = s + "</svg>" + `<div class="cleg">${legendItems.map(([n,c]) => `<span><span class="dot" style="background:${c}"></span> ${esc(n)}</span>`).join("")}</div>`;
 }
 function renderBreakdown(){
   const m = ui.month, sums = catSums(m), prev = catSums(V.prev), total = monthTotal(m);
@@ -481,18 +542,19 @@ function renderMatrix(){
   const ar = k => ui.msort.k===k ? (ui.msort.d>0?" ▲":" ▼") : "";
   const th = (k,t,cls="") => `<th class="sortable num ${cls}" data-sort="${k}" aria-sort="${ui.msort.k===k?(ui.msort.d>0?"ascending":"descending"):"none"}">${t}${ar(k)}</th>`;
   const head = `<thead><tr><th class="sortable sticky" data-sort="c">Category${ar("c")}</th>${ms.map(m => th("m:"+m, shortLbl(m), m===ui.month?"cur":"")).join("")}${th("total","Total")}${th("avg","Avg / mo")}${th("delta","vs "+MN[+V.prev.slice(5)-1])}</tr></thead>`;
+  const fm = ui.cents ? fmt : fmt0;
   const cellsFor = r => { const max = Math.max(...r.vals,1);
     return `<tr><td class="sticky"><span class="dot" style="background:${colorOf(r.c)}"></span> ${esc(r.c)}${eb[r.c]?expLabel(eb[r.c]):""}</td>${r.vals.map((v,i) =>
-      v ? `<td class="num ${ms[i]===ui.month?"cur":""}" style="background:color-mix(in srgb, ${colorOf(r.c)} ${Math.round(8+38*v/max)}%, transparent)">${fmt(v)}</td>`
+      v ? `<td class="num ${ms[i]===ui.month?"cur":""}" style="background:color-mix(in srgb, var(--accent) ${Math.round(5+28*v/max)}%, transparent)" title="${fmt(v)}">${fm(v)}</td>`
         : `<td class="num addcell ${ms[i]===ui.month?"cur":""}" data-addcat="${esc(r.c)}" data-addmonth="${ms[i]}" title="Click to add ${esc(r.c)} for ${lbl(ms[i])}"><span class="muted">—</span></td>`).join("")}
-      <td class="num"><b>${fmt(r.total)}</b></td><td class="num">${fmt(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"")}</td></tr>`; };
+      <td class="num"><b>${fm(r.total)}</b></td><td class="num">${fm(r.avg)}</td><td class="num">${delta(r.cur,r.prev,"",fm)}</td></tr>`; };
   const body = GROUPS.map(([g,label]) => {
     const gr = rows.filter(r => groupOf(r.c)===g); if (!gr.length) return "";
     const vals = ms.map((_,i) => r2(gr.reduce((a,r) => a + r.vals[i], 0))), total = r2(vals.reduce((a,b)=>a+b,0)), cur = vals[n-1], prv = r2(gr.reduce((a,r) => a + r.prev, 0));
-    return `<tr class="grp"><td class="sticky"><span class="dot" style="background:${gcolor(g)}"></span> ${label}</td>${vals.map((v,i) => `<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(total)}</td><td class="num">${fmt(r2(total/n))}</td><td class="num">${delta(cur,prv,"")}</td></tr>` + gr.map(cellsFor).join("");
+    return `<tr class="grp"><td class="sticky" style="border-left:4px solid ${gcolor(g)}"><span class="dot" style="background:${gcolor(g)}"></span> ${label}</td>${vals.map((v,i) => `<td class="num ${ms[i]===ui.month?"cur":""}">${fm(v)}</td>`).join("")}<td class="num">${fm(total)}</td><td class="num">${fm(r2(total/n))}</td><td class="num">${delta(cur,prv,"",fm)}</td></tr>` + gr.map(cellsFor).join("");
   }).join("");
   const tots = ms.map(monthTotal), grand = r2(tots.reduce((a,b)=>a+b,0));
-  const foot = `<tfoot><tr><td class="sticky">Grand total</td>${tots.map((v,i)=>`<td class="num ${ms[i]===ui.month?"cur":""}">${fmt(v)}</td>`).join("")}<td class="num">${fmt(grand)}</td><td class="num">${fmt(r2(grand/n))}</td><td class="num">${delta(tots[n-1],monthTotal(V.prev),"")}</td></tr></tfoot>`;
+  const foot = `<tfoot><tr><td class="sticky">Grand total</td>${tots.map((v,i)=>`<td class="num ${ms[i]===ui.month?"cur":""}">${fm(v)}</td>`).join("")}<td class="num">${fm(grand)}</td><td class="num">${fm(r2(grand/n))}</td><td class="num">${delta(tots[n-1],monthTotal(V.prev),"",fm)}</td></tr></tfoot>`;
   $("matrix").innerHTML = head + "<tbody>"+body+"</tbody>" + foot;
 }
 function fillCmpSelects(){
@@ -531,7 +593,7 @@ function renderEntries(){
   const th = (k,t,c="") => `<th class="sortable ${c}" data-tsort="${k}" aria-sort="${ui.tsort.k===k?(ui.tsort.d>0?"ascending":"descending"):"none"}">${t}${ar(k)}</th>`;
   if (!list.length) { $("entries").innerHTML = '<tbody><tr><td class="empty">No expenses match. Try another month, or add one with “+ Add expense”.</td></tr></tbody>'; return; }
   $("entries").innerHTML = `<thead><tr>${th("date","Date")}${th("category","Category")}${th("grp","Type")}${th("note","Note")}${th("src","Source")}${th("amount","Amount","num")}<th></th></tr></thead><tbody>` +
-    list.map(i => `<tr><td>${esc(i.date)}</td><td><span class="dot" style="background:${colorOf(i.category)}"></span> ${esc(i.category)}${i.rule?expLabel(i.rule):""}</td>
+    list.map(i => `<tr><td>${fdate(i.date)}</td><td><span class="dot" style="background:${colorOf(i.category)}"></span> ${esc(i.category)}${i.rule?expLabel(i.rule):""}</td>
       <td><span class="badge ${groupOf(i.category)}">${groupOf(i.category)==="house"?"House":"Personal"}</span></td><td class="muted" style="white-space:normal">${esc(i.note||"")}</td><td><span class="badge ${i.recurring?"rec":""}">${src(i)}</span></td><td class="num">${fmt(i.amount)}</td>
       <td class="num">${i.recurring||i.base ? "" : `<button data-edit="${esc(i.id)}">Edit</button> <button class="del" data-del="${esc(i.id)}" aria-label="Delete">✕</button>`}</td></tr>`).join("") + "</tbody>";
 }
@@ -557,9 +619,10 @@ $("grpRows").addEventListener("change", e => {
   if (pc) { pinned = e.target.checked ? [...new Set([...pinned, pc])] : pinned.filter(x => x !== pc); savePinned(); renderMatrix(); return; }
   const c = e.target.dataset.grp; if (!c) return; groups[c] = e.target.value; saveGroups(); renderAll(); });
 $("viewSeg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; ui.view = b.dataset.view; saveUi(); renderAll(); });
+$("cents").onchange = e => { ui.cents = e.target.checked; saveUi(); renderMatrix(); };
 $("stack").onchange = e => { ui.stack = e.target.value; saveUi(); renderChart(); };
 function renderAll(){
-  compute(); $("month").value = ui.month; $("range").value = ui.range; $("scope").value = ui.scope; $("stack").value = ui.stack;
+  compute(); $("month").value = ui.month; $("range").value = ui.range; $("scope").value = ui.scope; $("stack").value = ui.stack; $("cents").checked = !!ui.cents;
   document.querySelectorAll("#viewSeg [data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view===ui.view)));
   renderChips(); renderGroups(); renderKpis(); renderChart(); renderBreakdown(); renderMatrix(); fillCmpSelects(); renderCompare(); renderEntries();
   $("catlist").innerHTML = [...new Set([...CATS, ...V.allCats])].sort().map(c => `<option value="${esc(c)}">`).join("");

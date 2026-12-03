@@ -15,15 +15,16 @@ A small, fast tracker for everything you pay each month, split into **house** co
 
 ## What it does
 
+- **A plain-language summary** at the top says what you spent this month, how it compares with last month, the house and personal split, and the biggest category. Quick links jump to each section.
 - **House and personal, side by side** – every category is either house or personal. Switch the whole page between **All**, **House** and **Personal**, and see both totals and their share at a glance.
 - **Month picker and range** – step through months, and show the last 3, 6, 12 or 24 months, the year to date, or everything.
 - **Summary cards** – the month's total with the change from last month, the house and personal split, the average per month, the total for the months shown, and the biggest category.
 - **Stacked bar chart** – one bar per month, stacked by category or by house vs personal. Hover for the breakdown, click a bar to jump to that month.
 - **Breakdown** – a donut and list for the selected month, with a ▲/▼ for each category against the month before.
-- **Month-wise comparison table** – a House section and a Personal section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Darker cells mean a higher amount for that row.
+- **Month-wise comparison table** – a House section and a Personal section, each with a subtotal row and its categories, then a grand total. Click any header to sort by a month, the total, the average or the change. Amounts show in whole dollars; tick **Show cents** for exact figures. Darker cells mean a higher amount for that row.
 - **Always-visible rows** – categories you expect to fill in later (Internet, Property Tax, School Tax, Tesla Car Insurance, NTTA TollTag, Costco Membership) keep a row in the comparison table even when empty. Click a blank cell to add an entry for that category and month. Change the list under **Categories** at the bottom of the page.
 - **Compare two months** – pick any two months and see every category's change in dollars and percent, biggest first, with house and personal subtotals.
-- **Category filter** – tap the colored chips to hide or show categories. Every number, chart and table follows the filter.
+- **Category filter** – open **Filter categories** and tap a category to hide or show it. Every number, chart and table follows the filter.
 - **Expenses list** – search, sort and filter, with a House/Personal tag on each row. Add, edit and delete your own entries.
 - **Recurring expenses** – set a name, amount, day of month, start and optional end. Each one is added to every month in its range, and an end date shows as `(expires YYYY-MM-DD)`.
 - **Typical monthly costs** – a template of usual amounts you can add to any month in one click.
